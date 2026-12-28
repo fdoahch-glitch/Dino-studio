@@ -62,7 +62,7 @@
 
   /* ---------- dónde está cada cosa en el segundo t ---------- */
   const medio = () => ED.anchoDe(ED.doc.formato) / 2;
-  const fuera = () => medio() + 190;
+  const fuera = () => ED.fuera_ || medio() + 190; // las miniaturas tienen su propia orilla
   ED.posicion = (o, t) => { // solo cuentas, sin dibujar
     const r = { x: o.x, z: o.z, y: o.y || 0, f: o.f, ver: true, al: 1, es: 1, mov: null, w: 0, u: 0, tt: 0, giro: 0 };
     const M = o.clips.filter(k => k.p === 'mov');

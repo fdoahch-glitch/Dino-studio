@@ -173,7 +173,7 @@
 
   /* ---------- imágenes propias y textos ---------- */
   ED.fotos = new Map();
-  ED.foto = id => { let f = ED.fotos.get(id); if (!f) { const d = ED.doc.imagenes[id]; if (!d) return null; f = new Image(); f.onload = () => { f.lista = true; ED.avisa('foto') }; f.src = d.src; ED.fotos.set(id, f) } return f.lista || f.complete && f.naturalWidth ? f : null };
+  ED.foto = id => { let f = ED.fotos.get(id); if (!f) { const d = ED.medios.get(id); if (!d) return null; f = new Image(); f.onload = () => { f.lista = true; ED.avisa('foto') }; f.src = d.url; ED.fotos.set(id, f) } return f.lista || f.complete && f.naturalWidth ? f : null };
   const imagen = (X, esc, o, r, t) => { const f = ED.foto(o.ref.slice(3)); if (!f) return; const e = ED.estadoObjeto(esc, o, t), k = o.s * r.es * 200 / f.naturalHeight; X.save(); X.globalAlpha = r.al * e.al; X.translate(r.x + e.dx, r.z + r.y + e.dy); X.rotate((o.rot || 0) + e.r); X.transform(1, 0, -e.k, 1, 0, 0); X.scale(r.f * k * e.sx, k * e.sy); X.drawImage(f, -f.naturalWidth / 2, -f.naturalHeight); X.restore() };
 
   const parrafo = (X, s, n, max) => { X.font = `${n}px "Lilita One"`; const L = []; for (const l of ('' + s).split('\n')) { let a = ''; for (const w of l.split(' ')) { const b = a ? a + ' ' + w : w; if (X.measureText(b).width > max && a) { L.push(a); a = w } else a = b } L.push(a) } return L };
@@ -269,12 +269,17 @@
   };
   ED.truenos = (esc) => { const L = []; if (/T/.test(esc.fondo.clima || '')) for (let n = 1; n * 4.6 - 2.2 < esc.dur; n++) L.push(n * 4.6 - 2.2 + .6); return L };
 
+  /* posición de un objeto, contando si va montado en un animal */
+  ED.lugar = (esc, o, t) => {
+    const r = ED.posicion(o, t), m = o.monta && esc.obj.find(k => k.id === o.monta); if (!m) return r;
+    const b = ED.posicion(m, t); r.x = b.x - 8 * b.f; r.z = b.z; r.y = b.y - ((MONT[m.ref.slice(3)] || {}).seat || 90) * m.s; r.f = b.f; r.montado = b; r.mov = null; r.ver = b.ver; return r;
+  };
   const dibujaPlano = (X, esc, t, E, plano, q, op) => {
     const C0 = ED.capa(E, plano), L = [];
     for (const o of esc.obj) {
       if (o.oculto || o.tipo === 'texto' || (o.plano || 'normal') !== plano) continue;
       if (o.tipo === 'efecto') { const tt = t - (o.t0 || 0); if (tt >= 0 && tt < (o.d || 2)) L.push([o.z + (o.encima ? 500 : 2), o, null]); continue }
-      const r = ED.posicion(o, t); if (o.monta) { const m = esc.obj.find(k => k.id === o.monta); if (m) { const b = ED.posicion(m, t); r.x = b.x - 8 * b.f; r.z = b.z; r.y = b.y - ((MONT[m.ref.slice(3)] || {}).seat || 90) * m.s; r.f = b.f; r.montado = b; r.mov = null; r.ver = b.ver } }
+      const r = ED.lugar(esc, o, t);
       if (!r.ver || r.al <= 0) continue; L.push([r.z + (o.monta ? .5 : 0) + (o.arriba ? 300 : 0), o, r]);
     }
     if (!L.length) return; L.sort((a, b) => a[0] - b[0]);
@@ -325,5 +330,19 @@
     if (T.k === 'cortina') { const n = 7, w = A + 260; for (let j = 0; j < n; j++) { const r = lim(k * 1.6 - j * .1, 0, 1), y = j * 600 / n; X.fillStyle = ARCO[j]; if (T.sale) X.fillRect(-10, y, w * suave(r), 600 / n + 1); else X.fillRect(A - w * suave(r) + 10, y, w * suave(r), 600 / n + 1) } }
     if (T.k === 'hojas') for (let j = 0; j < 90; j++) { const a = (j * .618) % 1, b = (j * .381) % 1, y = T.sale ? mez(-140, a * 640, suave(k * 1.3 - b * .3)) : mez(a * 640, 760, suave((1 - k) * 1.3 - b * .3)); X.fillStyle = ['#2d7a48', '#4a9c4a', '#74bb4e', '#1f5b45'][j % 4]; leaf(X, b * (A + 200) - 100, y, 190, 78, a * 6); X.fill(); X.lineWidth = 5; X.strokeStyle = INK; X.stroke() }
     X.restore();
+  };
+
+  /* un objeto solo y sin fondo, para las miniaturas y los talleres. w, h: tamaño en píxeles de pantalla */
+  ED.dibujaSolo = (X, o, t, { w, h, dpr = 1, voces = [], z = 0, pie = 8 }) => {
+    const esc = { id: 'mini', dur: 99, fondo: { tema: 'bosque', clima: '', viento: 1 }, obj: [o], cam: [], voces, son: [] }, F = ED.fondo('bosque', .2, 300);
+    const g0 = g, t0 = time, w0 = W, d0 = DT, md = Game.mode, b0 = [bgT, bgL, rayC], D = ED.COSAS[o.ref], aire = D && D.aire;
+    const k = z || Math.min((h - pie * 2) / (ED.altoDe(o) * (o.tipo === 'actor' ? 1.24 : 1.12)), (w - 8) / (ED.anchoObj(o) * 1.2), 1.6);
+    ED.fuera_ = w / 2 / k + 90; g = ED.mundo(); W = 1067; time = RELOJ + t; DT = 0; Game.mode = 'play'; bgT = F.T; bgL = F.L; rayC = F.r;
+    try {
+      ED.conNitidez(dpr, () => ED.conAzar('mini' + Math.floor(t * 24), () => {
+        X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, w, h); X.lineJoin = 'round'; X.lineCap = 'round';
+        dibujaPlano(X, esc, t, { A: w, dx: 0, hy: h - pie - 126 * k - (aire ? 2 : 0), z: k, s: 1, x: 0 }, 'normal', dpr);
+      }));
+    } finally { ED.fuera_ = 0; g = g0; time = t0; W = w0; DT = d0; Game.mode = md;[bgT, bgL, rayC] = b0; X.globalAlpha = 1 }
   };
 })();
