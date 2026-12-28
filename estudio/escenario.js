@@ -29,7 +29,7 @@
 
   /* ---------- dibujar ---------- */
   const cuadro = () => {
-    requestAnimationFrame(cuadro); if (!lienzo || !lienzo.isConnected || !ED.doc) return; avanza(); mide(); if (!sucio) return; sucio = false;
+    requestAnimationFrame(cuadro); if (!lienzo || !ED.doc) return; avanza(); if (!lienzo.isConnected) return; mide(); if (!sucio) return; sucio = false;
     const e = ED.escena(); ED.dibuja(X, e, ED.t, { q: tam[1] / 600, encuadre: E, qFondo: 1.6 }); marcas();
   };
   const mide = () => { const r = marco.getBoundingClientRect(), A = ED.anchoDe(ED.doc.formato), k = Math.min((r.width - 20) / A, (r.height - 20) / 600); if (k <= 0) return; const w = Math.round(A * k), a = Math.round(600 * k); if (E.px === k && E.wpx === w) return; E.px = k; E.wpx = w; const d = Math.min(2, devicePixelRatio || 1); lienzo.width = Math.round(w * d); lienzo.height = Math.round(a * d); tam = [lienzo.width, lienzo.height]; hoja.style.width = w + 'px'; hoja.style.height = a + 'px'; sucio = true };

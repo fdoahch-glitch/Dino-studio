@@ -48,7 +48,7 @@
     const n = Math.max(1, (v.texto || 'bla bla').length), s = (t - v.t) / v.d * n, c0 = (v.texto || 'bla bla')[Math.floor(s)] || ' ';
     if (/[\s.,;:!?¡¿…]/.test(c0)) return .08; return (/[aeiouáéíóú]/i.test(c0) ? .85 : .3) * (.75 + .25 * S(t * 31)) * Math.min(1, (v.t + v.d - t) * 8);
   };
-  ED.boca = (v, t) => { const a = v.audio && ED.voz ? ED.voz.boca(v, t) : null; return a === null || a === undefined ? bocaDeTexto(v, t) : a };
+  ED.boca = (v, t) => { if (ED.vivo && ED.vivo.id === v.id) return ED.vivo.nivel(); const a = v.audio && ED.voz ? ED.voz.boca(v, t) : null; return a === null || a === undefined ? bocaDeTexto(v, t) : a };
 
   /* ---------- actores ---------- */
   const MARCAS = { // agregados de los gestos que van sueltos en el aire
@@ -67,7 +67,7 @@
     if (!ojos) ojos = P.look.eye || (L.head === 'human' ? undefined : 'kid');
     const v = ED.vozDe(esc, o, t);
     if (v) {
-      const b = ED.boca(v, t), f = v.cara && ED.caraWeb ? ED.caraWeb(v, t) : null;
+      const b = ED.boca(v, t), f = ED.caraWeb ? ED.caraWeb(v, t) : null;
       p.jaw = 3 + b * 40; if (!G) { p.hr += S(t * 5.3) * 2.6 - b * 4; p.tr += S(t * 2.9) * 1.8; if (o.manos !== false) { p.fx += S(t * 2.7) * 9; p.fy -= Math.max(0, S(t * 2.1)) * 22; p.sx += S(t * 1.9) * 5 } }
       if (f) { p.jaw = 3 + Math.max(b * .4, f.boca) * 42; p.hr += f.giro; p.tr += f.lado; if (f.ojo > .6) p.blink = 1; if (f.ceja > .55) ojos = 'wide'; else if (f.ceja < -.5) ojos = 'angry'; else if (f.risa > .5) ojos = 'happy' }
     }
