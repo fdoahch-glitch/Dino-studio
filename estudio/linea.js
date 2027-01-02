@@ -26,7 +26,7 @@
 
   /* ---------- línea de tiempo ---------- */
   const ancho = () => zona.clientWidth - 150;
-  const COLOR = { mov: 'mov', ges: 'ges', cara: 'cara', comp: 'comp' };
+  const COLOR = { mov: 'mov', ges: 'ges', cara: 'cara', comp: 'comp', vista: 'vista' };
   const barra = (c, o) => { // o: {txt, cl, sel, t, d, pone(t, d), elige, lo, hi, minimo, onda}
     const b = h('div.barra.' + o.cl, { style: { left: o.t * pps + 'px', width: Math.max(8, o.d * pps - 2) + 'px' }, title: o.txt + ' (' + o.t.toFixed(1) + ' s, dura ' + o.d.toFixed(1) + ')', 'aria-pressed': !!o.sel }, o.onda && onda(o.onda, o.d * pps - 2), h('span', o.txt), o.pone && h('i.ori.iz'), o.pone && h('i.ori.de'));
     b.addEventListener('pointerdown', ev => {
@@ -47,7 +47,7 @@
     const C = [...e.cam].sort((a, b) => a.t - b.t); fila([ED.ico('camara'), h('b', 'Cámara')], 30, C.map(c => { const T = ED.CAMARAS[c.a]; return barra(c, { txt: T.n, cl: 'cam' + (T.tiembla || T.mano ? '.fx' : ''), t: c.t, d: c.d, sel: s.clip === c.id, elige: () => ED.elige({ escena: e.id, clip: c.id, tipo: 'cam' }), pone: (t, d) => { c.t = t; c.d = d } }) }), { toca: () => ED.abreSeccion('camara') });
     // personajes y objetos con acciones
     for (const o of e.obj) {
-      if (o.tipo === 'texto' || o.tipo === 'efecto') continue; const sel = s.obj === o.id, vivo = ED.esVivo(o); if (!vivo && !sel && !o.clips.length) continue; const PI = vivo ? ['mov', 'ges', 'cara'] : ['mov', 'comp'], alto = sel ? 26 * PI.length + 6 : 34;
+      if (o.tipo === 'texto' || o.tipo === 'efecto') continue; const sel = s.obj === o.id, vivo = ED.esVivo(o); if (!vivo && !sel && !o.clips.length) continue; const PI = vivo ? ['mov', 'ges', 'cara', ...(ED.conVistas(o) || o.clips.some(k => k.p === 'vista') ? ['vista'] : [])] : ['mov', 'comp'], alto = sel ? 26 * PI.length + 6 : 34;
       const B = o.clips.map(k => { const lane = PI.indexOf(k.p), n = vecinos(o.clips.filter(q => q.p === k.p), k), b = barra(k, { txt: ED.nombreClip(o, k) || k.a, cl: COLOR[k.p] + (sel ? '' : '.mini_'), t: k.t, d: k.d, sel: s.clip === k.id, lo: n.lo, hi: n.hi, imanes: e.voces.flatMap(v => [v.t, v.t + v.d]), elige: () => ED.elige({ escena: e.id, obj: o.id, clip: k.id, tipo: 'obj' }), pone: (t, d, l) => { k.t = t; k.d = d; if (l) k.durFija = 1 } }); b.style.top = (sel ? 3 + lane * 26 : 3 + Math.min(1, lane) * 15) + 'px'; return b });
       const m = ED.mini({ o: { ...ED.copia(o), id: 'l' + o.id, x: 0, y: 0, z: 126, s: 1, f: 1, plano: 'normal', clips: [], monta: null, reac: null, oculto: false } }, 28, 28); fila([m, h('b', ED.nombreDe(o, ED.doc)), sel && h('em', { html: PI.map(p => `<i>${ED.PISTAS[p]}</i>`).join('') })], alto, B, { sel, cl: 'obj', toca: () => ED.elige({ escena: e.id, obj: o.id, tipo: 'obj' }) });
     }

@@ -32,7 +32,7 @@
     if (T.quien) {
       const el = k.quien && e.obj.find(o => o.id === k.quien) || vivos[0], tq = T.sigue ? t : Math.max(k.t, Math.min(t, k.t + k.d)); // las fijas también acompañan un poco
       if (T.quien === 1 && el) {
-        const p = ED.posicion(el, tq), h = ED.altoDe(el); x = p.x + p.f * (T.z > 1.5 ? 14 : 40);
+        const p = ED.posicion(el, tq), h = ED.altoDe(el); x = p.x + p.f * (T.z > 1.5 ? 14 : 40) * (ED.conVistas(el) ? { lado: 1, tres: 1, frente: 0, espalda: 0, tras: .5 }[ED.vistaEn(el, tq).v] : 1);
         const prop = lim(h / 150, .45, 2.6); if (T.z > 1.2 || T.sigue) z = z / Math.max(.8, prop);
         y = p.z + p.y * (T.sigue ? .7 : 1) + (k.alto === undefined ? T.alto : k.alto) * prop * ED.escalaZ(p.z);
       } else if (T.quien > 1 && vivos.length) {

@@ -57,7 +57,9 @@
     estrellas: (X, t) => { for (let i = 0; i < 4; i++) { const a = t * 5 + i * 1.57; txt(X, '★', Math.cos(a) * 50, -232 + S(a) * 12, 26, '#ffe95a', 'center') } },
     lagrimas: (X, t) => { for (let i = 0; i < 6; i++) { const u = (t * 1.6 + i / 6) % 1, l = i % 2 ? 1 : -1; X.fillStyle = '#9ae0ff'; X.strokeStyle = INK; X.lineWidth = 2.5; X.beginPath(); X.ellipse(30 + l * (14 + u * 44), -128 - S(u * PI) * 26 + u * 70, 5, 8, l * .5, 0, 7); X.fill(); X.stroke() } },
   };
-  const lookDe = (o, P) => { const L = { ...P.look, ...(o.look || {}) }; if (!o.arma) L.weap = null; else if (typeof o.arma === 'string' && WEAPONS[o.arma]) { L.weap = WEAPONS[o.arma].look; L.ws = undefined } if (!o.escudo) L.shield = null; if (o.sinSombrero) L.hat = undefined; return L };
+  const lookDe = (o, P) => { const L = { ...P.look, ...(o.look || {}) }; if (!o.arma) L.weap = null; else if (typeof o.arma === 'string' && WEAPONS[o.arma]) { L.weap = WEAPONS[o.arma].look; L.ws = undefined } if (!o.escudo) L.shield = null; if (o.sinSombrero) L.hat = undefined;
+    if (o.ropa) { L.wear = undefined; L.sleeve = L.paul = L.cape = undefined; if (o.ropa === 'polera') { const q = o.polera || {}, col = q.c || '#e8503a'; L.wear = 'shirt'; L.polera = 1; L.shirt = [col, ED.oscuro(col)]; L.raya = q.d === 'rayas' ? q.c2 || '#fff3d2' : null; L.estampa = q.d && q.d !== 'rayas' ? q.d : null; L.stripe = null } }
+    return L };
   ED.lookDe = lookDe;
 
   const actor = (X, esc, o, r, t, E, solo) => {
@@ -78,15 +80,21 @@
     if (G && G.G.enMano && G.e > .4) L = { ...L, weap: WEAPONS[G.G.enMano].look };
     if (G && G.G.espada && !L.weap) L = { ...L, weap: P.look.weap || WEAPONS.delgada.look };
     if (G && G.G.arco) L = { ...L, weap: { s: 'bow', a: '#a97b4a', b: '#6d4329' } };
-    let y = r.y; if (G && G.G.alto) y -= G.G.alto(G.tt, G.u) * k; const gx0 = G && G.G.giro ? G.G.giro(G.tt, G.u) || .02 : 1;
+    let y = r.y; if (G && G.G.alto) y -= G.G.alto(G.tt, G.u) * k; let gx0 = G && G.G.giro ? G.G.giro(G.tt, G.u) || .02 : 1;
+    let vis = 'lado'; if (ED.tieneVistas(L) && !P.piezas) {
+      const q = ED.vistaEn(o, t); vis = q.v; if (q.g < 1) gx0 *= 1 - .3 * S(q.g * PI);
+      if (G && G.G.giro) { let a = ({ frente: 0, tres: 45, lado: 90, tras: 135, espalda: 180 }[vis] - G.u * 360) % 360; if (a < -180) a += 360; const b = Math.abs(a); vis = b < 23 ? 'frente' : b < 68 ? 'tres' : b < 113 ? 'lado' : b < 158 ? 'tras' : 'espalda'; gx0 = a < 0 ? -1 : 1 }
+      if (G && G.k.a === 'no') p.yaw = S(G.tt * 15) * .55 * G.e; p.anda = !!(r.mov && !r.mov.quieto);
+    }
+    const frontal = vis === 'frente' || vis === 'tres', atras = vis === 'tras' || vis === 'espalda';
     if (!solo) shadow(X, r.x, r.z, 58 * k * (G && G.G.suelo ? 1.3 : 1), y);
     X.save(); X.translate(r.x, r.z + y); if (o.rot) X.rotate(o.rot);
     X.scale(r.f * k * gx0, k);
     const cq = ED.escalaZ(r.z); X.scale(cq, cq);
     if (r.hunde) { X.beginPath(); X.rect(-400, -700, 800, 704); X.clip(); X.translate(0, r.hunde * 230) }
     if (P.piezas && ED.dibujaPiezas) ED.dibujaPiezas(X, P.piezas, p, t, { ojos, voz: v ? (p.jaw - 3) / 40 : 0, echa: G && G.G.suelo ? G.e : 0, vuela: r.mov && r.mov.id === 'volar' });
-    else rig(X, L, p, RELOJ + t);
-    if (G && G.e > .5) { for (const m in MARCAS) if (G.G[m]) { X.save(); if (m === 'zzz' && P.piezas && P.piezas.tipo === 'cuatro') X.translate(250, 0); MARCAS[m](X, G.tt); X.restore() } if (G.G.libro) { X.save(); X.translate(48, -76); X.scale(.9, .9); duo(X, 10, () => part(poly([-34, -22], [0, -14], [34, -22], [34, 18], [0, 26], [-34, 18]), '#d8403a', '#8f2627', () => { c.fillStyle = '#fffdf2'; c.fill(poly([-28, -20], [0, -12], [28, -20], [28, 12], [0, 20], [-28, 12])) })); X.restore() } if (G.G.panuelo) { X.fillStyle = '#fff'; X.strokeStyle = INK; X.lineWidth = 4; const hx = -54 + S(G.tt * 13) * 8, hy = -116, q = sm([[hx, hy, 1], [hx - 20, hy - 34], [hx + 6 + S(t * 9) * 10, hy - 44], [hx + 14, hy - 12]]); X.stroke(q); X.fill(q) } }
+    else ED.dibujaCuerpo(X, L, p, RELOJ + t, vis);
+    if (G && G.e > .5) { for (const m in MARCAS) if (G.G[m]) { X.save(); if (m === 'zzz' && P.piezas && P.piezas.tipo === 'cuatro') X.translate(250, 0); MARCAS[m](X, G.tt); X.restore() } if (G.G.libro && !atras) { X.save(); X.translate(vis === 'frente' ? 20 : 48, -76); X.scale(.9, .9); duo(X, 10, () => part(poly([-34, -22], [0, -14], [34, -22], [34, 18], [0, 26], [-34, 18]), '#d8403a', '#8f2627', () => { c.fillStyle = '#fffdf2'; c.fill(poly([-28, -20], [0, -12], [28, -20], [28, 12], [0, 20], [-28, 12])) })); X.restore() } if (G.G.panuelo) { X.fillStyle = '#fff'; X.strokeStyle = INK; X.lineWidth = 4; const hx = -54 + S(G.tt * 13) * 8, hy = -116, q = sm([[hx, hy, 1], [hx - 20, hy - 34], [hx + 6 + S(t * 9) * 10, hy - 44], [hx + 14, hy - 12]]); X.stroke(q); X.fill(q) } }
     X.restore();
     polvoDe(X, o, t);
   };

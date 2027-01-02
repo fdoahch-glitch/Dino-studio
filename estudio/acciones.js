@@ -115,11 +115,13 @@
     rueda: { n: 'Rodando', d: 1.7, lado: -1, m: 'rodar' }, saltitos: { n: 'A saltitos', d: 2.4, lado: -1, m: 'saltitos' },
     cielo: { n: 'Cae del cielo', d: 1.3, cae: 1 }, paracaidas: { n: 'Baja flotando', d: 3, flota: 1 }, asoma: { n: 'Se asoma desde abajo', d: .9, asoma: 1 }, brinco: { n: 'Salta adentro', d: 1.1, brinco: 1 },
     humo: { n: 'Aparece con humo', d: .8, humo: 1 }, crece: { n: 'Crece como globo', d: .7, crece: 1 }, fundido: { n: 'Aparece de a poco', d: 1, fundido: 1 },
+    hondo: { n: 'Viene desde lejos', d: 3, hondo: 1, m: 'caminar', vista: 'frente' }, hondoc: { n: 'Viene corriendo desde lejos', d: 1.8, hondo: 1, m: 'correr', vista: 'frente' },
   };
   ED.SALIDAS = {
     izq: { n: 'Se va por la izquierda', d: 2.6, lado: -1, m: 'caminar' }, der: { n: 'Se va por la derecha', d: 2.6, lado: 1, m: 'caminar' },
     izqc: { n: 'Arranca por la izquierda', d: 1.4, lado: -1, m: 'correr' }, derc: { n: 'Arranca por la derecha', d: 1.4, lado: 1, m: 'correr' },
     vuela: { n: 'Sale volando', d: 1.6, vuela: 1 }, hunde: { n: 'Se hunde en el suelo', d: .9, asoma: 1 }, humo: { n: 'Desaparece con humo', d: .8, humo: 1 }, achica: { n: 'Se achica', d: .7, crece: 1 }, fundido: { n: 'Desaparece de a poco', d: 1, fundido: 1 },
+    hondo: { n: 'Se aleja de espalda', d: 3, hondo: 1, m: 'caminar', vista: 'espalda' }, hondoc: { n: 'Arranca hacia el fondo', d: 1.8, hondo: 1, m: 'correr', vista: 'espalda' },
   };
 
   /* ---------- caras ---------- */

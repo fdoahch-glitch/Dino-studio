@@ -3,7 +3,7 @@
    Todo cambio pasa por ED.haz, que guarda para poder deshacer. */
 (() => {
   const { id, lim, mez, suave } = ED;
-  ED.VERSION_DOC = 1;
+  ED.VERSION_DOC = 1; ED.LEJOS_Z = 16;
   ED.proyectoNuevo = (nombre = 'Capítulo 1', formato = '16:9') => {
     const d = { v: ED.VERSION_DOC, id: id('p'), serie: 'Huellas', nombre, formato, fps: 30, escenas: [], elenco: {}, piezas: {}, imagenes: {}, audios: {}, subtitulos: { ver: true, estilo: 'cuento' }, creado: new Date().toISOString() };
     d.escenas.push(ED.escenaNueva('bosque'));
@@ -48,10 +48,10 @@
   ED.inicioDe = (eid, d = ED.doc) => { let s = 0; for (const e of d.escenas) { if (e.id === eid) return s; s += e.dur } return s };
 
   /* ---------- clips ---------- */
-  ED.PISTAS = { mov: 'Moverse', ges: 'Gestos', cara: 'Cara', comp: 'Qué le pasa' };
+  ED.PISTAS = { mov: 'Moverse', ges: 'Gestos', cara: 'Cara', comp: 'Qué le pasa', vista: 'Vista' };
   ED.ponClip = (o, p, a, t, extra = {}) => { // busca un hueco libre en la pista desde t
     const L = o.clips.filter(k => k.p === p).sort((a, b) => a.t - b.t);
-    const base = { mov: ED.MOVES, ges: o.tipo === 'actor' ? ED.GESTOS : ED.GESTOS_ANIMAL, comp: ED.SUCESOS, cara: ED.CARAS }[p][a] || {};
+    const base = { mov: ED.MOVES, ges: o.tipo === 'actor' ? ED.GESTOS : ED.GESTOS_ANIMAL, comp: ED.SUCESOS, cara: ED.CARAS, vista: ED.VISTAS }[p][a] || {};
     const d = extra.d || base.d || 1.5;
     t = Math.max(0, Math.round(t * 20) / 20);
     for (const k of L) if (t < k.t + k.d - .01 && t + d > k.t + .01) t = k.t + k.d;
@@ -82,12 +82,14 @@
           if (E.humo) r.al = u > .25 ? 1 : 0;
           if (E.fundido) r.al = u;
           if (E.crece) r.es = 1 - Math.exp(-u * 6) * Math.cos(u * 14);
+          if (E.hondo) { const q = ED.MOVES[E.m].ritmo(u); r.es = mez(.16, 1, q * q); r.z = mez(ED.LEJOS_Z, r.z, q * q); r.al = Math.min(1, u * 8); r.mov = ED.MOVES[E.m]; r.w = 560 * q; r.u = u; r.tt = tt }
         }
         continue;
       }
       if (k.a === 'sale') {
         const E = ED.SALIDAS[k.como] || ED.SALIDAS.der;
         if (E.lado) { const m = ED.MOVES[E.m], q = m.ritmo(u); r.f = E.lado; r.x += E.lado * fuera() * q; r.mov = fin ? null : m; r.w = fuera() * q; r.u = u; r.tt = tt }
+        if (E.hondo) { const q = ED.MOVES[E.m].ritmo(u), s = 1 - (1 - q) * (1 - q); r.es = mez(1, .16, s); r.z = mez(r.z, ED.LEJOS_Z, s); r.al = Math.min(1, (1 - u) * 8); r.mov = fin ? null : ED.MOVES[E.m]; r.w = 560 * q; r.u = u; r.tt = tt }
         if (E.vuela) { r.y -= 900 * u * u; r.x += r.f * 500 * u * u; r.pose = 'cae' }
         if (E.asoma) r.hunde = suave(u); if (E.humo) r.al = u < .3 ? 1 : 0; if (E.fundido) r.al = 1 - u; if (E.crece) r.es = 1 - suave(u);
         if (fin) r.ver = false;
