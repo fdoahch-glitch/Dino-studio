@@ -5,7 +5,7 @@
   const { id, lim, mez, suave } = ED;
   ED.VERSION_DOC = 1; ED.LEJOS_Z = 16;
   ED.proyectoNuevo = (nombre = 'Capítulo 1', formato = '16:9') => {
-    const d = { v: ED.VERSION_DOC, id: id('p'), serie: 'Huellas', nombre, formato, fps: 30, escenas: [], elenco: {}, piezas: {}, imagenes: {}, audios: {}, subtitulos: { ver: true, estilo: 'cuento' }, creado: new Date().toISOString() };
+    const d = { v: ED.VERSION_DOC, id: id('p'), serie: 'Huellas', nombre, formato, fps: 30, escenas: [], elenco: {}, piezas: {}, imagenes: {}, audios: {}, subtitulos: { ver: true, estilo: 'cuento' }, estilo: '', creado: new Date().toISOString() };
     d.escenas.push(ED.escenaNueva('bosque'));
     return d;
   };

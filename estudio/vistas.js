@@ -87,7 +87,7 @@
     // hocico: sin línea arriba, para que nazca de la cara
     const H = baja(entre(M.m[0], M.m[1], k), d), F = sm(H), R = H.slice(3).concat([H[0]]);
     if (!ps) line(c, F, OW, INK);
-    else { c.fillStyle = S.sd; c.fill(F); c.save(); c.clip(F); c.translate(-3, -5); c.fillStyle = S.sk; c.fill(F); c.restore(); if (!M.p) { c.save(); c.clip(F); if (S.spots) manchas(S, baja(entre([[-24, -26, 3.5], [22, -20, 3], [26, -30, 3]], [[30, -34, 4], [44, -24, 3], [22, -22, 3]], k), d).map(q => [q[0], q[1], 3.4])); c.restore() } c.lineWidth = 4; c.strokeStyle = INK; c.stroke(sm(k > .5 ? H.slice(2).concat(H.slice(0, 1)) : R, false)) }
+    else { c.fillStyle = S.sd; c.fill(F); c.save(); c.clip(F); c.translate(-3, -5); c.fillStyle = S.sk; c.fill(F); c.restore(); if (!M.p) { c.save(); c.clip(F); if (S.spots) manchas(S, baja(entre([[-24, -26, 3.5], [22, -20, 3], [26, -30, 3]], [[30, -34, 4], [44, -24, 3], [22, -22, 3]], k), d).map(q => [q[0], q[1], 3.4])); c.restore() } c.lineWidth = ED.plano ? 2.6 : 4; c.strokeStyle = ED.plano ? S.sd : INK; c.stroke(sm(k > .5 ? H.slice(2).concat(H.slice(0, 1)) : R, false)) }
     if (M.p) { const b = S.bc || M.c; part(sm(baja(entre(M.p[0], M.p[1], k), d)), b[0], b[1], null, -3, -5) }
     if (ps) { c.fillStyle = INK; for (const [x, y] of entre(M.na[0], M.na[1], k)) { c.beginPath(); c.ellipse(x, y + d, Z(3.6, 4), 2.9, Z(x < 0 ? .5 : -.5, -.5), 0, 7); c.fill() } if (!M.p && ab < 2) strokeP(k < .5 ? [[-9, -13 + d], [0, -10 + d], [9, -13 + d]] : [[58, -20 + d], [70, -22 + d], [78, -30 + d]], 3, S.sd) }
   };

@@ -61,7 +61,8 @@
   /* q: {o: objeto} o {tema} o {esc, t}. t0: segundo de la imagen quieta. vive: elemento que la despierta */
   ED.mini = (q, w, hh, { t0 = .6, dura = 0, partida = 0 } = {}) => {
     const dpr = Math.min(2, devicePixelRatio || 1), c = h('canvas.mini', { style: { width: w + 'px', height: hh + 'px' } }); c.width = Math.round(w * dpr); c.height = Math.round(hh * dpr); c.t0 = t0; c.partida = partida; const X = c.getContext('2d');
-    c.pinta = t => {
+    c.pinta = t => { const f0 = ED.planoFijo; if (q.plano !== undefined) ED.planoFijo = q.plano; try { pinta(t) } finally { ED.planoFijo = f0 } };
+    const pinta = t => {
       if (dura && t !== t0) t = t % dura;
       if (q.o) { const e = q.o; ED.dibujaSolo(X, e, t, { w, h: hh, dpr, voces: q.voces, z: q.z }) }
       else { const e = q.esc || { ...ED.escenaNueva(q.tema), id: 'mini' + q.tema }, A = 600 * w / hh; ED.dibuja(X, e, q.esc ? Math.min(t, e.dur) : t, { q: hh * dpr / 600, A, subtitulos: false, sinTransicion: true, cam: q.cam }) }

@@ -57,7 +57,7 @@ ED.conAzar = (semilla, f) => {
 /* imágenes guardadas del motor, separadas por nitidez */
 const mapasSpr = new Map();
 ED.conNitidez = (q, f) => {
-  const k = Math.round(q * 100), m0 = SPR.m, p0 = SPR.px, px0 = PX;
+  const k = Math.round(q * 100) + (ED.plano ? 'p' : ''), m0 = SPR.m, p0 = SPR.px, px0 = PX;
   let s = mapasSpr.get(k);
   if (!s) { mapasSpr.set(k, s = { m: new Map(), px: 0 }); if (mapasSpr.size > 6) { const v = mapasSpr.keys().next().value; if (v !== k) mapasSpr.delete(v) } }
   SPR.m = s.m; SPR.px = s.px; PX = q;
@@ -69,7 +69,7 @@ ED.limpiaImagenes = () => { mapasSpr.clear(); SPR.clear() };
 const fondos = new Map();
 ED.fondo = (tema, q, W1) => {
   if (!THEMES[tema]) tema = 'bosque';
-  const k = tema + '|' + q.toFixed(3) + '|' + Math.round(W1);
+  const k = tema + '|' + q.toFixed(3) + '|' + Math.round(W1) + (ED.plano ? 'p' : '');
   let f = fondos.get(k);
   if (!f) {
     const px0 = PX, w0 = W; PX = q; W = W1; SUELO = null;

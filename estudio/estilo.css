@@ -190,3 +190,4 @@ html,body{overflow:clip}
 input.titulo{text-overflow:ellipsis}
 .frase textarea{overflow:hidden;field-sizing:content}
 .nueva{width:fit-content}
+.estilos{display:flex;gap:9px;flex-wrap:wrap}.estilos button{display:grid;justify-items:center;gap:5px;border:2.5px solid var(--papel3);background:#fffdf6;border-radius:14px;padding:6px 6px 7px;font-size:13px;line-height:1.1;overflow:hidden}.estilos canvas{border-radius:9px}.estilos button[aria-pressed=true]{border-color:var(--tinta);background:var(--ambar)}
