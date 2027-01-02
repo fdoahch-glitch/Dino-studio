@@ -7,7 +7,7 @@ const CASA = 'estudio://app/', RAIZ = fs.existsSync(path.join(__dirname, 'app'))
 app.setPath('userData', process.env.DINO_DATOS || path.join(app.getPath('appData'), 'DinoStudio'));
 const DOC = process.env.DINO_DOCUMENTOS || path.join(app.getPath('documents'), 'Dino Studio');
 protocol.registerSchemesAsPrivileged([{ scheme: 'estudio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
-for (const k of ['force_high_performance_gpu', 'ignore-gpu-blocklist', 'disable-component-update', 'disable-renderer-backgrounding']) app.commandLine.appendSwitch(k);
+for (const k of ['force_high_performance_gpu', 'ignore-gpu-blocklist', 'disable-component-update', 'disable-renderer-backgrounding', 'enable-unsafe-swiftshader']) app.commandLine.appendSwitch(k);
 let v = null, listo = false, nueva = null, bajado = null, despierto = 0;
 
 if (!app.requestSingleInstanceLock()) app.quit(); else {

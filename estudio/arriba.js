@@ -8,7 +8,7 @@
   /* a dónde mira: el centro del cuadro es un punto del suelo */
   ED.blancoArriba = (e, k, t, T, A) => {
     const vivos = e.obj.filter(VIVO); let z = k.z || T.z, x = k.x === undefined ? 0 : k.x, y = 126; const el = k.quien && e.obj.find(o => o.id === k.quien) || vivos[0];
-    if (T.quien === 1 && el) { const p = ED.posicion(el, T.sigue ? t : Math.max(k.t, Math.min(t, k.t + k.d))); x = p.x; y = p.z - 26 * (el.s || 1); if (ED.esNatural(el)) { z *= .86; x += p.f * 26 } }
+    if (T.quien === 1 && el) { const p = ED.posicion(el, T.sigue ? t : Math.max(k.t, Math.min(t, k.t + k.d))); x = p.x; y = p.z - 26 * (el.s || 1); if (ED.esNatural(el)) { const v = ED.enArriba; ED.enArriba = T.arr; const b = ED.cabezaNat(el, t).caja; ED.enArriba = v; z *= .86 * Math.min(1, 330 / (b[3] - b[1])); x = p.x + p.f * (b[0] + b[2]) * .35; y = p.z + (b[1] + b[3]) / 2 / H } }
     else if (vivos.length) { const P = vivos.map(o => ED.posicion(o, t)), a = vivos.map(o => ED.esNatural(o) ? 190 : 60), x0 = Math.min(...P.map((p, i) => p.x - a[i])), x1 = Math.max(...P.map((p, i) => p.x + a[i])); x = (x0 + x1) / 2; y = P.reduce((s, p) => s + p.z, 0) / P.length - 10; z = Math.min(z * (A < 600 ? .9 : 1), lim(A / (x1 - x0 + 60), .5, 2)) }
     return { x, y: y + (k.dy || 0), z, arr: T.arr };
   };

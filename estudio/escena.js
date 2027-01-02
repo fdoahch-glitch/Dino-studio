@@ -351,12 +351,12 @@
   ED.dibujaSolo = (X, o, t, { w, h, dpr = 1, voces = [], z = 0, pie = 8 }) => {
     const esc = { id: 'mini', dur: 99, fondo: { tema: 'bosque', clima: '', viento: 1 }, obj: [o], cam: [], voces, son: [] }, F = ED.fondo('bosque', .2, 300);
     const g0 = g, t0 = time, w0 = W, d0 = DT, md = Game.mode, b0 = [bgT, bgL, rayC], D = ED.COSAS[o.ref], aire = D && D.aire;
-    const k = z || Math.min((h - pie * 2) / (ED.altoDe(o) * (o.tipo === 'actor' ? 1.24 : 1.12)), (w - 8) / (ED.anchoObj(o) * 1.2), 1.6);
+    const nt = !z && ED.esNatural(o) ? ED.cabezaNat(o, t).caja : null, k = nt ? Math.min((w - 8) / (nt[2] - nt[0]), (h - pie * 1.6) / (nt[3] - nt[1]), 1.6) : z || Math.min((h - pie * 2) / (ED.altoDe(o) * (o.tipo === 'actor' ? 1.24 : 1.12)), (w - 8) / (ED.anchoObj(o) * 1.2), 1.6);
     ED.fuera_ = w / 2 / k + 90; g = ED.mundo(); W = 1067; time = RELOJ + t; DT = 0; Game.mode = 'play'; bgT = F.T; bgL = F.L; rayC = F.r;
     try {
       ED.conNitidez(dpr, () => ED.conAzar('mini' + Math.floor(t * 24), () => {
         X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, w, h); X.lineJoin = 'round'; X.lineCap = 'round';
-        dibujaPlano(X, esc, t, { A: w, dx: 0, hy: h - pie - 126 * k - (aire ? 2 : 0), z: k, s: 1, x: 0 }, 'normal', dpr);
+        dibujaPlano(X, esc, t, { A: w, dx: nt ? -(nt[0] + nt[2]) / 2 * k * (o.f || 1) : 0, hy: h - pie - (nt ? Math.max(0, nt[3] - 8) * k : 0) - 126 * k - (aire ? 2 : 0), z: k, s: 1, x: 0 }, 'normal', dpr);
       }));
     } finally { ED.fuera_ = 0; g = g0; time = t0; W = w0; DT = d0; Game.mode = md;[bgT, bgL, rayC] = b0; X.globalAlpha = 1 }
   };

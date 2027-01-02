@@ -8,6 +8,9 @@ No es un editor del juego: toma el motor de Mocha Dinos completo y sin cambios (
 
 - **Armar.** Biblioteca por secciones: lugares, personajes, animales, naturaleza, cosas, efectos, cámara, textos, sonidos y dibujos propios. Se tocan o se arrastran al escenario. Al tocar un personaje aparecen sus movimientos, gestos, caras, entradas y salidas. Al tocar un árbol o una cosa aparecen qué hace, qué le pasa y cómo reacciona.
 - **Vistas y ropa.** Los cinco héroes se ven de lado, en 3/4, de frente y de espalda, con todos sus gestos, y se giran en el segundo que se elija. Con armadura, sin armadura o con poleras de colores y dibujos.
+- **Dinos chilenos.** Atacamatitán, Arackar, Stegouros, Gonkoken y Chilesaurio con su cuerpo natural. Hacen todos los gestos, movimientos y caras, y se ven desde cualquier ángulo, también desde arriba (`estudio/naturales.js`).
+- **Desde arriba.** Tomas de dron fijas, que siguen o que bajan, con el suelo de cada lugar dibujado desde el aire (`estudio/arriba.js`).
+- **Dos estilos de dibujo** para el capítulo completo: con contorno o plano (`estudio/plano.js`).
 - **Línea de tiempo** por personaje, con cámara, efectos, diálogos y sonidos. Botones para centrar, poner a la misma altura, repartir y hacer que se miren.
 - **Nueva escena.** Un asistente gratis y sin internet: 15 escenas listas o una descripción escrita («Arackar y Chilesaurus caminan por el bosque, hay un río»).
 - **Doblar voces.** La escena corre con un teleprompter que marca la palabra y los segundos. Se graba frase por frase o todo un personaje de corrido, se recorta, se mueve, se elige entre tomas y se ponen efectos. También acepta voces de afuera. La boca sigue al audio y la cámara web, si se enciende, mueve la cara del personaje.
@@ -45,11 +48,12 @@ El instalador completo no cabe en el repositorio (GitHub acepta archivos de hast
 ```sh
 node tests/pantalla.js                                  # la pantalla, en Chromium
 node tests/vistas.js                                    # vistas y ropa, en Chromium
+node tests/dinos.js                                     # los 5 dinos chilenos y la toma desde arriba
 xvfb-run -a node tests/programa.js ruta/electron        # el programa completo, creando videos
 gh api -X POST repos/fdoahch-glitch/Dino-studio/actions/workflows/windows.yml/dispatches -f ref=RAMA   # en un Windows de verdad
 ```
 
-Necesitan Playwright. Para usar el estudio en un navegador, sin crear videos, basta con servir esta carpeta y abrir `index.html`.
+Para mirar los dinos con todas sus poses, sirve esta carpeta y abre `muestra-dinos.html`. Necesitan Playwright. Para usar el estudio en un navegador, sin crear videos, basta con servir esta carpeta y abrir `index.html`.
 
 ## Licencias
 
