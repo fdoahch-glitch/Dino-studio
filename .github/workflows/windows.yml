@@ -1,0 +1,31 @@
+# Arma el instalador y lo prueba en un Windows de verdad. Solo corre cuando se pide a mano.
+name: Prueba en Windows
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  arma:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq nsis
+          curl -sSfLO https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip
+          curl -sSfLO https://github.com/GyanD/codexffmpeg/releases/download/8.1.2/ffmpeg-8.1.2-essentials_build.zip
+          mkdir sale && ELECTRON=$PWD/electron-v45.8.2-win32-x64.zip FFMPEG=$PWD/ffmpeg-8.1.2-essentials_build.zip sh pc/compila.sh sale/DinoStudio-Instalar.exe
+          unzip -qj ffmpeg-8.1.2-essentials_build.zip '*/bin/ffprobe.exe' -d sale
+      - uses: actions/upload-artifact@v4
+        with: {name: instalador, path: sale, retention-days: 1, compression-level: 0}
+  prueba:
+    needs: arma
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: instalador, path: baja}
+      - shell: bash
+        run: |
+          npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --silent --no-audit --no-fund playwright
+          node tests/windows.js "$PWD/baja"

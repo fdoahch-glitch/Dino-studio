@@ -1,0 +1,8 @@
+/* Corre dentro de Windows (ver .github/workflows/windows.yml): instala, prueba el programa, lo actualiza encima y lo desinstala.
+   Lo importante queda como anotación, para leerlo sin abrir el registro completo. */
+const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), B = process.argv[2].replace(/^\/([a-z])\//i, '$1:/');
+const P = path.join(process.env.LOCALAPPDATA, 'Programs', 'DinoStudio'), exe = path.join(P, 'DinoStudio.exe'); let mal = 0; const di = (ok, t) => { console.log(`::${ok ? 'notice' : 'error'}::${t.replace(/\r?\n/g, ' ')}`); if (!ok) mal++ };
+const corre = (f, a) => spawnSync(path.join(B, f), a, { timeout: 240000 }); const r = corre('DinoStudio-Instalar.exe', ['/S']); di(r.status === 0 && fs.existsSync(exe), 'Instalador: ' + r.status);
+const t = spawnSync(process.execPath, [path.join(__dirname, 'programa.js'), exe, 'instalado'], { encoding: 'utf8', timeout: 800000, env: { ...process.env, DINO_FFPROBE: path.join(B, 'ffprobe.exe'), CUALES: 'h264 1080 16:9,hevc 720 9:16,av1 720 1:1' } }); for (const l of (t.stdout + t.stderr).split('\n')) if (/^(BIEN|MAL)/.test(l)) di(l.startsWith('BIEN'), l); di(t.status === 0, 'Prueba completa: ' + t.status);
+const a = corre('DinoStudio-Actualizar.exe', ['/S']); di(a.status === 0 && fs.existsSync(path.join(P, 'resources', 'app', 'principal.js')) && fs.existsSync(path.join(P, 'resources', 'ffmpeg', 'ffmpeg.exe')), 'Actualizador encima: ' + a.status);
+const d = spawnSync(path.join(P, 'Desinstalar.exe'), ['/S', '_?=' + P], { timeout: 120000 }); di(!fs.existsSync(exe), 'Desinstalador: ' + d.status); process.exit(mal ? 1 : 0);

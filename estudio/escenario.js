@@ -112,6 +112,7 @@
   const lugarLibre = o => { const L = ED.escena().obj.filter(q => ED.esVivo(q) === ED.esVivo(o) && q.tipo !== 'texto').map(q => ED.posicion(q, ED.t).x), c = Math.round(E.x || 0); for (const d of [0, -190, 190, -360, 360, -95, 95, -280, 280]) if (Math.abs(d) < (E.A || 1067) / 2 - 60 && !L.some(x => Math.abs(x - c - d) < 90)) return c + d; return c + Math.round((Math.random() - .5) * 300) };
   /* dato: lo que trae una ficha de la biblioteca. en: {x, z} del mundo o nada */
   ED.agrega = (d, en) => {
+    if (d.ref && d.ref.startsWith('g:')) d = { ...d, ref: ED.misPersonajes.adopta(d.ref.slice(2)) };
     const e = ED.escena(), t = +ED.t.toFixed(2); let o;
     if (d.tipo === 'fondo') { ED.haz('fondo', () => { e.fondo.tema = d.ref }); return ED.elige({ escena: e.id }) }
     if (d.tipo === 'camara') return ED.ponCamara(d.ref, t);

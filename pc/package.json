@@ -1,0 +1,7 @@
+{
+  "name": "dino-studio",
+  "productName": "Dino Studio",
+  "version": "0.0.0",
+  "main": "principal.js",
+  "private": true
+}
