@@ -348,10 +348,12 @@
   };
 
   /* un objeto solo y sin fondo, para las miniaturas y los talleres. w, h: tamaño en píxeles de pantalla */
+  const SUBE = 130; // lo que se eleva al saltar o volar: la miniatura deja ese espacio arriba
+  const ESTIRA = /recoger|empujar|golpe|gancho|cabezazo|voltereta|rodar|gatear|cansado/; // estiran el cuello hacia adelante
   ED.dibujaSolo = (X, o, t, { w, h, dpr = 1, voces = [], z = 0, pie = 8 }) => {
     const esc = { id: 'mini', dur: 99, fondo: { tema: 'bosque', clima: '', viento: 1 }, obj: [o], cam: [], voces, son: [] }, F = ED.fondo('bosque', .2, 300);
     const g0 = g, t0 = time, w0 = W, d0 = DT, md = Game.mode, b0 = [bgT, bgL, rayC], D = ED.COSAS[o.ref], aire = D && D.aire;
-    const nt = !z && ED.esNatural(o) ? ED.cabezaNat(o, t).caja : null, k = nt ? Math.min((w - 8) / (nt[2] - nt[0]), (h - pie * 1.6) / (nt[3] - nt[1]), 1.6) : z || Math.min((h - pie * 2) / (ED.altoDe(o) * (o.tipo === 'actor' ? 1.24 : 1.12)), (w - 8) / (ED.anchoObj(o) * 1.2), 1.6);
+    let nt = z < 1 && ED.esNatural(o) ? ED.cabezaNat(o, t).caja : null; const cl = nt && o.clips[0]; if (cl) { const sube = cl.p === 'mov' && /saltar|volar/.test(cl.a) ? SUBE : 0, m = (nt[3] - nt[1]) * .12; nt = [nt[0] - m, nt[1] - m - sube, nt[2] + m * (ESTIRA.test(cl.a) ? 3.6 : 1), nt[3]] } const k = nt ? Math.min((w - 8) / (nt[2] - nt[0]), (h - pie * 1.6) / (nt[3] - nt[1]), 1.6) : z || Math.min((h - pie * 2) / (ED.altoDe(o) * (o.tipo === 'actor' ? 1.24 : 1.12)), (w - 8) / (ED.anchoObj(o) * 1.2), 1.6);
     ED.fuera_ = w / 2 / k + 90; g = ED.mundo(); W = 1067; time = RELOJ + t; DT = 0; Game.mode = 'play'; bgT = F.T; bgL = F.L; rayC = F.r;
     try {
       ED.conNitidez(dpr, () => ED.conAzar('mini' + Math.floor(t * 24), () => {
