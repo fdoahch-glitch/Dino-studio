@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Los 5 dinos chilenos</title>
+<meta name="claude:search" content="Visor de cinco dinosaurios chilenos animados en estilo plano: Atacamatitán, Arackar, Stegouros, Gonkoken y Chilesaurio. Se elige un dino, una pose, una cara y una cámara, y se gira arrastrando el dibujo con el dedo. Sirve para revisar los personajes de una serie animada.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light}
+body{margin:0;background:#143a34;color:#fff6e0;font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:0 16px 40px;display:grid;gap:18px}
+#cine{margin:0 -16px;position:sticky;top:0;z-index:2;background:#143a34}
+#lienzo{display:block;width:100%;touch-action:pan-y;cursor:grab}
+#cine p{margin:0;padding:8px 16px;display:flex;justify-content:space-between;gap:12px;background:#0d2b27;font-weight:700}
+#cine p span:last-child{opacity:.8;font-weight:500}
+h1{font:400 28px/1.05 "Lilita One",sans-serif;margin:18px 0 0}
+h2{font:400 19px/1.1 "Lilita One",sans-serif;margin:0 0 8px;color:#ffd35c}
+section>div{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 15px/1.15 "Baloo 2",system-ui,sans-serif;color:#1b1420;background:#fff6e0;border:0;border-radius:12px;min-height:44px;padding:8px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#ffb42e}
+button:focus-visible{outline:3px solid #7fd6ff;outline-offset:2px}
+#dinos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#dinos button{padding:4px 2px 7px;font-size:clamp(10px,2.7vw,13px);letter-spacing:-.02em;white-space:nowrap;display:grid;justify-items:center}
+#dinos canvas{width:100%;height:auto;display:block}
+#todas{background:#6cc24a}#todas[aria-pressed=true]{background:#ff7a5c}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;padding-top:18px}#cine{margin:0;top:18px;border-radius:18px;overflow:hidden;grid-row:1/span 9}h1{margin:0}}
+</style>
+</head>
+<body>
+<div hidden><canvas id="juego"></canvas><div id="carga"></div></div>
+<main>
+<div id="cine"><canvas id="lienzo" aria-label="Dino animado. Arrastra para girarlo"></canvas><p><span id="que">Cargando dinos</span><span>Arrastra para girar</span></p></div>
+<h1>Los 5 dinos chilenos</h1>
+<section><div id="dinos"></div></section>
+<section><div><button id="todas" type="button" aria-pressed="true">Parar el paseo por todas las poses</button></div></section>
+<section><h2>Desde dónde se ve</h2><div id="vistas"></div></section>
+<section><h2>Cámara</h2><div id="camaras"></div></section>
+<section><h2>Cara</h2><div id="caras"></div></section>
+<section><h2>Estilo</h2><div id="estilos"></div></section>
+<section id="poses"></section>
+</main>
+<script src="estudio/antes.js"></script>
+<script src="motor/src/art.js"></script>
+<script src="motor/src/rig.js"></script>
+<script src="motor/src/personajes.js"></script>
+<script src="motor/src/fondos.js"></script>
+<script src="motor/src/ambiente.js"></script>
+<script src="motor/src/regiones.js"></script>
+<script src="motor/src/datos.js"></script>
+<script src="motor/src/sonidos.js"></script>
+<script src="motor/src/audio.js"></script>
+<script src="motor/src/entrada.js"></script>
+<script src="motor/src/mundo.js"></script>
+<script src="motor/src/combate.js"></script>
+<script src="motor/src/enemigos.js"></script>
+<script src="motor/src/jefes.js"></script>
+<script src="motor/src/dibujo.js"></script>
+<script src="motor/src/capitulos.js"></script>
+<script src="motor/src/poderes.js"></script>
+<script src="motor/src/secciones.js"></script>
+<script src="motor/src/clima.js"></script>
+<script src="motor/src/vida.js"></script>
+<script src="motor/src/entradas.js"></script>
+<script src="motor/src/monturas.js"></script>
+<script src="motor/src/encierros.js"></script>
+<script src="motor/src/plataformas.js"></script>
+<script src="motor/src/sucesos.js"></script>
+<script src="motor/src/miedos.js"></script>
+<script src="motor/src/fuerzas.js"></script>
+<script src="motor/src/estragos.js"></script>
+<script src="motor/src/calidad.js"></script>
+<script src="motor/src/camara.js"></script>
+<script src="motor/src/programa.js"></script>
+<script src="motor/src/ui.js"></script>
+<script src="motor/src/mapa.js"></script>
+<script src="motor/src/cine.js"></script>
+<script src="motor/src/minijuegos.js"></script>
+<script src="motor/src/red.js"></script>
+<script src="motor/src/portada.js"></script>
+<script src="motor/src/loco.js"></script>
+<script src="motor/src/cuentos-arte.js"></script>
+<script src="motor/src/cuentos-texto.js"></script>
+<script src="motor/src/cuentos.js"></script>
+<script src="motor/src/mitos.js"></script>
+<script src="motor/src/principal.js"></script>
+<script src="estudio/despues.js"></script>
+<script src="estudio/base.js"></script>
+<script src="estudio/catalogo.js"></script>
+<script src="estudio/acciones.js"></script>
+<script src="estudio/modelo.js"></script>
+<script src="estudio/piezas.js"></script>
+<script src="estudio/efectos.js"></script>
+<script src="estudio/camara.js"></script>
+<script src="estudio/vistas.js"></script>
+<script src="estudio/plano.js"></script>
+<script src="estudio/naturales.js"></script>
+<script src="estudio/arriba.js"></script>
+<script src="estudio/escena.js"></script>
+<script>
+{
+  ED.doc = { formato: '1:1', estilo: 'plano', elenco: {}, escenas: [], subtitulos: {} }; ED.t = 0;
+  const $ = i => document.getElementById(i), C = $('lienzo'), X = C.getContext('2d'), LUGAR = { ataca: 'flores', arackar: 'bosque', stego: 'pampa', gonko: 'rio', chile: 'lenga' };
+  const POSES = [...Object.values(ED.GESTOS).map(G => ({ p: 'ges', a: G.id, n: G.n, d: G.d, g: ED.GRUPOS_GESTO[G.cat] })), ...Object.values(ED.MOVES).filter(M => !M.quieto).map(M => ({ p: 'mov', a: M.id, n: M.n, d: 3, g: 'Moverse' }))];
+  const CAM = { cuerpo: 'Cuerpo entero', medio: 'Plano medio', cara: 'Primer plano', arriba: 'Desde arriba' }, VIS = Object.entries(ED.VISTAS_NAT).filter(([k]) => k !== 'arriba');
+  const e = { dino: 'ataca', vista: 'lado', cam: 'cuerpo', cara: '', pose: 0, ang: 0, auto: true }; let t0 = performance.now(), vuelta = 0, A = 600;
+  const escena = () => {
+    const P = POSES[e.pose], mov = P.p === 'mov', x0 = mov ? -260 : 0, clip = { id: 'p', p: P.p, a: P.a, t: .35, d: P.d, ...(mov ? { x: 260, z: 140 } : {}) };
+    const o = { ...ED.objetoNuevo('actor', 'd:' + e.dino, x0, 140), id: 'dino', vista: e.vista, ang: e.ang, cara: e.cara || undefined, clips: [clip] }, s = { ...ED.escenaNueva(LUGAR[e.dino]), id: 'm', dur: P.d + 1, obj: [o] };
+    s.cam = [{ id: 'c', a: { cuerpo: 'seguir', medio: 'medio', cara: 'cara', arriba: 'arribasigue' }[e.cam], t: 0, d: 99, quien: 'dino' }]; return s;
+  };
+  let S = escena(); const cambia = () => { S = escena(); t0 = performance.now(); marca() };
+  const fila = (id, L, campo) => { $(id).innerHTML = L.map(([k, n]) => `<button type="button" data-${campo}="${k}">${n}</button>`).join('') };
+  fila('vistas', VIS.map(([k, V]) => [k, V.n]), 'vista'); fila('camaras', Object.entries(CAM), 'cam'); fila('caras', [['', 'La de la pose'], ...Object.entries(ED.CARAS).filter(([k]) => k !== 'kid').map(([k, c]) => [k, c.n])], 'cara'); fila('estilos', [['plano', 'Plano, sin contorno'], ['', 'Con contorno']], 'estilo');
+  $('poses').innerHTML = [...new Set(POSES.map(P => P.g))].map(g => `<h2 style="margin-top:14px">${g}</h2><div>${POSES.map((P, i) => P.g === g ? `<button type="button" data-pose="${i}">${P.n}</button>` : '').join('')}</div>`).join('');
+  $('dinos').innerHTML = Object.entries(ED.ESPECIES).map(([k, q]) => `<button type="button" data-dino="${k}"><canvas width="200" height="150"></canvas>${q.n}</button>`).join('');
+  for (const b of document.querySelectorAll('[data-dino]')) { const q = ED.ESPECIES[b.dataset.dino], c2 = b.firstChild.getContext('2d'), z = Math.min(186 / q.ancho, 130 / q.alto); ED.dibujaSolo(c2, { ...ED.objetoNuevo('actor', 'd:' + b.dataset.dino), id: 'i', vista: 'tres' }, 1, { w: 200, h: 150, z, pie: 12 }) }
+  const marca = () => { for (const [d, v] of [['dino', e.dino], ['vista', e.ang ? null : e.vista], ['cam', e.cam], ['cara', e.cara], ['pose', '' + e.pose], ['estilo', ED.doc.estilo]]) for (const b of document.querySelectorAll(`[data-${d}]`)) b.setAttribute('aria-pressed', b.dataset[d] === v); $('todas').setAttribute('aria-pressed', e.auto); $('todas').textContent = e.auto ? 'Parar el paseo por todas las poses' : 'Ver todas las poses seguidas'; $('que').textContent = ED.ESPECIES[e.dino].n + ': ' + POSES[e.pose].n };
+  document.querySelector('main').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (b.id === 'todas') e.auto = !e.auto; else if ('pose' in d) { e.pose = +d.pose; e.auto = false } else if ('estilo' in d) ED.doc.estilo = d.estilo; else for (const k of ['dino', 'vista', 'cam', 'cara']) if (k in d) { e[k] = d[k]; if (k === 'vista') e.ang = 0 } cambia() });
+  let baja = null; C.addEventListener('pointerdown', ev => { baja = [ev.clientX, e.ang]; C.setPointerCapture(ev.pointerId) }); C.addEventListener('pointermove', ev => { if (!baja) return; e.ang = Math.round(baja[1] + (ev.clientX - baja[0]) * .7); S.obj[0].ang = e.ang; marca() }); for (const k of ['pointerup', 'pointercancel']) C.addEventListener(k, () => { baja = null });
+  const mide = () => { const w = C.clientWidth, h = innerWidth < 900 ? Math.min(w * .82, innerHeight * .46) : w * .74, d = Math.min(2, devicePixelRatio || 1); C.style.height = h + 'px'; C.width = Math.round(w * d); C.height = Math.round(h * d); A = 600 * w / h }; addEventListener('resize', mide); mide(); marca();
+  let antes = 0; const cuadro = n => { requestAnimationFrame(cuadro); if (n - antes < 30) return; antes = n; const P = POSES[e.pose]; let t = (performance.now() - t0) / 1000; if (t > P.d + .7) { if (e.auto) { const k = Object.keys(ED.ESPECIES); e.pose = (e.pose + 1) % POSES.length; if (!e.pose) e.dino = k[(k.indexOf(e.dino) + 1) % 5]; if (e.pose % 3 === 0) { vuelta++; e.ang = 0; e.vista = VIS[vuelta % VIS.length][0]; e.cam = ['cuerpo', 'cuerpo', 'cara', 'cuerpo', 'arriba', 'medio'][vuelta % 6] } } cambia(); t = 0 } try { ED.dibuja(X, S, t, { q: C.height / 600, A }) } catch (err) { console.error(err) } };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(cuadro));
+}
+</script>
+</body>
+</html>

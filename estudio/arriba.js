@@ -3,17 +3,18 @@
    Los dinos chilenos se ven de verdad desde arriba. Los demás personajes y las cosas se acortan, como se ven desde un dron. */
 (() => {
   const { lim, mez } = ED, S = Math.sin, Co = Math.cos, TAU = Math.PI * 2;
+  const VIVO = o => ['actor', 'bicho', 'montura', 'mascota', 'jefe', 'piezas'].includes(o.tipo);
   const H = ED.HONDO = 1.6, AN = 1600, Y0 = -420, AL = 1240; // H: cuánto se abre el fondo. La hoja del suelo mide AN por AL y se repite hacia los lados
   /* a dónde mira: el centro del cuadro es un punto del suelo */
   ED.blancoArriba = (e, k, t, T, A) => {
-    const vivos = e.obj.filter(o => ED.esVivo(o)); let z = k.z || T.z, x = k.x === undefined ? 0 : k.x, y = 126; const el = k.quien && e.obj.find(o => o.id === k.quien) || vivos[0];
+    const vivos = e.obj.filter(VIVO); let z = k.z || T.z, x = k.x === undefined ? 0 : k.x, y = 126; const el = k.quien && e.obj.find(o => o.id === k.quien) || vivos[0];
     if (T.quien === 1 && el) { const p = ED.posicion(el, T.sigue ? t : Math.max(k.t, Math.min(t, k.t + k.d))); x = p.x; y = p.z - 26 * (el.s || 1); if (ED.esNatural(el)) { z *= .86; x += p.f * 26 } }
     else if (vivos.length) { const P = vivos.map(o => ED.posicion(o, t)), a = vivos.map(o => ED.esNatural(o) ? 190 : 60), x0 = Math.min(...P.map((p, i) => p.x - a[i])), x1 = Math.max(...P.map((p, i) => p.x + a[i])); x = (x0 + x1) / 2; y = P.reduce((s, p) => s + p.z, 0) / P.length - 10; z = Math.min(z * (A < 600 ? .9 : 1), lim(A / (x1 - x0 + 60), .5, 2)) }
     return { x, y: y + (k.dy || 0), z, arr: T.arr };
   };
   /* cada cosa se pone en su punto del suelo y se acorta */
   ED.ponArriba = (X, o, r) => {
-    if (!r) { X.translate(0, (o.z * H) - o.z); return } const P = o.tipo === 'actor' && ED.personaje(o.ref, ED.doc), k = P && P.natural ? 1 : ED.esVivo(o) ? .8 : .7;
+    if (!r) { X.translate(0, (o.z * H) - o.z); return } const P = o.tipo === 'actor' && ED.personaje(o.ref, ED.doc), k = P && P.natural ? 1 : VIVO(o) ? .8 : .7;
     X.translate(r.x, r.z * H); X.scale(1, k); X.translate(0, -126);
   };
 

@@ -38,7 +38,7 @@
       if (T.quien === 1 && el) {
         const p = ED.posicion(el, tq), h = ED.altoDe(el); x = p.x + p.f * (T.z > 1.5 ? 14 : 40) * (ED.conVistas(el) ? { lado: 1, tres: 1, frente: 0, espalda: 0, tras: .5 }[ED.vistaEn(el, tq).v] : 1);
         const prop = lim(h / 150, .45, 2.6); if (T.z > 1.2 || T.sigue) z = z / Math.max(.8, prop);
-        if (ED.esNatural(el)) { const b = ED.cabezaNat(el, tq), es = ED.escalaZ(p.z), c = T.sigue ? .35 : T.z > 2 ? .96 : .8, an = b.caja[2] - b.caja[0]; x = p.x + p.f * b.x * es * c; z = T.z > 1.2 ? (k.z || T.z) * (T.sigue ? Math.min(1, 560 / an) : .78) : z; y = p.z + p.y * (T.sigue ? .7 : 1) + (T.sigue ? T.alto : b.y * es * (T.z > 2 ? .97 : .84) + (T.z > 2 ? 0 : 6)); return { x, y: y + (k.dy || 0), z } }
+        if (ED.esNatural(el)) { const b = ED.cabezaNat(el, tq), es = ED.escalaZ(p.z), c = T.sigue ? .35 : T.z > 2 ? .96 : .8, an = b.caja[2] - b.caja[0]; x = p.x + p.f * b.x * es * c; z = T.z > 1.2 ? (k.z || T.z) * (T.sigue ? Math.min(1, 560 / an) : (T.z > 2 ? 1.02 : .9) * Math.pow(.92 / ED.personaje(el.ref, ED.doc).esc / (el.s || 1), .8)) : z; y = p.z + p.y * (T.sigue ? .7 : 1) + (T.sigue ? T.alto : b.y * es * (T.z > 2 ? .97 : .84) + (T.z > 2 ? 0 : 6)); return { x, y: y + (k.dy || 0), z } }
         y = p.z + p.y * (T.sigue ? .7 : 1) + (k.alto === undefined ? T.alto : k.alto) * prop * ED.escalaZ(p.z);
       } else if (T.quien > 1 && vivos.length) {
         let L = vivos; if (T.quien === 2) { const b = k.quien2 && e.obj.find(o => o.id === k.quien2) || vivos.find(o => o !== el); L = b ? [el, b] : [el] }

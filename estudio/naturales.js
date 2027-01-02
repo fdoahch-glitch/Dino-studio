@@ -244,7 +244,7 @@ vec3 b=tin.a>.5?tin.rgb:k.rgb*vec3(.66,.56,.58);o=vec4(mix(k.rgb,b,l),1.);}`;
   ED.anguloEn = (o, t) => {
     const N = ED.VISTAS_NAT, de = k => { const q = N[k] || N.lado; return [q.g, q.a === undefined ? 5 : q.a] }; let v = de(o.vista || 'lado'); const L = o.clips.filter(k => k.p === 'vista' && k.t <= t).sort((a, b) => a.t - b.t);
     for (const k of L) { const u = ED.suave(lim((t - k.t) / Math.max(.05, k.d * 1.6), 0, 1)), b = de(k.a); v = [mez(v[0], b[0], u), mez(v[1], b[1], u)] }
-    const q = ED.vistaEn(o, t).v, M = o.clips.find(k => k.p === 'mov' && k.t <= t && t < k.t + k.d), En = M && (M.a === 'entra' ? ED.ENTRADAS[M.como] : M.a === 'sale' ? ED.SALIDAS[M.como] : null); return En && En.vista ? de(q) : v;
+    const q = ED.vistaEn(o, t).v, M = o.clips.find(k => k.p === 'mov' && k.t <= t && t < k.t + k.d), En = M && (M.a === 'entra' ? ED.ENTRADAS[M.como] : M.a === 'sale' ? ED.SALIDAS[M.como] : null); return En && En.vista ? de(q) : [v[0] + (o.ang || 0), v[1]];
   };
   /* dónde le queda la cabeza, para las cámaras: [x hacia adelante, y] */
   const cabezas = new Map(); ED.cabezaNat = (o, t) => { const P = ED.personaje(o.ref, ED.doc), [g, a] = ED.anguloEn(o, t), al = ED.enArriba || a, k = P.natural + Math.round(g / 5) + '|' + Math.round(al / 5); let r = cabezas.get(k); if (!r) { const c0 = document.createElement('canvas').getContext('2d'); r = ED.dibujaNatural(c0, P.natural, pose({ an: 0 }), 0, { giro: g, altura: al, solo: 1 }); cabezas.set(k, r) } const e = P.esc * (o.s || 1); return { x: r.cabeza[0] * e, y: r.cabeza[1] * e, caja: r.caja.map(v => v * e) } };
