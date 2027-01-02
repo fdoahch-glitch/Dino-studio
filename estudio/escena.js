@@ -84,9 +84,9 @@
     X.scale(r.f * k * gx0, k);
     const cq = ED.escalaZ(r.z); X.scale(cq, cq);
     if (r.hunde) { X.beginPath(); X.rect(-400, -700, 800, 704); X.clip(); X.translate(0, r.hunde * 230) }
-    if (P.piezas && ED.dibujaPiezas) ED.dibujaPiezas(X, P.piezas, p, t, { ojos, voz: v ? (p.jaw - 3) / 40 : 0 });
+    if (P.piezas && ED.dibujaPiezas) ED.dibujaPiezas(X, P.piezas, p, t, { ojos, voz: v ? (p.jaw - 3) / 40 : 0, echa: G && G.G.suelo ? G.e : 0, vuela: r.mov && r.mov.id === 'volar' });
     else rig(X, L, p, RELOJ + t);
-    if (G && G.e > .5) { for (const m in MARCAS) if (G.G[m]) MARCAS[m](X, G.tt); if (G.G.libro) { X.save(); X.translate(48, -76); X.scale(.9, .9); duo(X, 10, () => part(poly([-34, -22], [0, -14], [34, -22], [34, 18], [0, 26], [-34, 18]), '#d8403a', '#8f2627', () => { c.fillStyle = '#fffdf2'; c.fill(poly([-28, -20], [0, -12], [28, -20], [28, 12], [0, 20], [-28, 12])) })); X.restore() } if (G.G.panuelo) { X.fillStyle = '#fff'; X.strokeStyle = INK; X.lineWidth = 4; const hx = -54 + S(G.tt * 13) * 8, hy = -116, q = sm([[hx, hy, 1], [hx - 20, hy - 34], [hx + 6 + S(t * 9) * 10, hy - 44], [hx + 14, hy - 12]]); X.stroke(q); X.fill(q) } }
+    if (G && G.e > .5) { for (const m in MARCAS) if (G.G[m]) { X.save(); if (m === 'zzz' && P.piezas && P.piezas.tipo === 'cuatro') X.translate(250, 0); MARCAS[m](X, G.tt); X.restore() } if (G.G.libro) { X.save(); X.translate(48, -76); X.scale(.9, .9); duo(X, 10, () => part(poly([-34, -22], [0, -14], [34, -22], [34, 18], [0, 26], [-34, 18]), '#d8403a', '#8f2627', () => { c.fillStyle = '#fffdf2'; c.fill(poly([-28, -20], [0, -12], [28, -20], [28, 12], [0, 20], [-28, 12])) })); X.restore() } if (G.G.panuelo) { X.fillStyle = '#fff'; X.strokeStyle = INK; X.lineWidth = 4; const hx = -54 + S(G.tt * 13) * 8, hy = -116, q = sm([[hx, hy, 1], [hx - 20, hy - 34], [hx + 6 + S(t * 9) * 10, hy - 44], [hx + 14, hy - 12]]); X.stroke(q); X.fill(q) } }
     X.restore();
     polvoDe(X, o, t);
   };
@@ -306,7 +306,7 @@
 
   /* tamaño de las cosas, para elegirlas y encuadrarlas */
   ED.altoDe = o => { const k = o.s || 1; if (o.tipo === 'actor') { const P = ED.personaje(o.ref, ED.doc); return 200 * P.esc * k + (P.look && P.look.neck || 0) * P.esc * k } if (ED.ANIMALES[o.ref]) return ED.ANIMALES[o.ref].h * k * (o.tipo === 'mascota' ? 1.5 : 1); if (o.tipo === 'imagen') return 200 * k; const D = ED.COSAS[o.ref]; return D ? D.h * k : 120 * k };
-  ED.anchoObj = o => { const k = o.s || 1; if (o.tipo === 'actor') return 130 * ED.personaje(o.ref, ED.doc).esc * k; if (ED.ANIMALES[o.ref]) return ED.ANIMALES[o.ref].w * 1.9 * k; if (o.tipo === 'imagen') { const f = ED.foto(o.ref.slice(3)); return f ? 200 * k * f.naturalWidth / f.naturalHeight : 160 * k } const D = ED.COSAS[o.ref]; return D ? D.w * 2 * k : 160 * k };
+  ED.anchoObj = o => { const k = o.s || 1; if (o.tipo === 'actor') { const P = ED.personaje(o.ref, ED.doc); return (P.piezas ? 210 * P.piezas.ancho / P.piezas.alto : 130) * P.esc * k } if (ED.ANIMALES[o.ref]) return ED.ANIMALES[o.ref].w * 1.9 * k; if (o.tipo === 'imagen') { const f = ED.foto(o.ref.slice(3)); return f ? 200 * k * f.naturalWidth / f.naturalHeight : 160 * k } const D = ED.COSAS[o.ref]; return D ? D.w * 2 * k : 160 * k };
 
   /* ---------- filtros y cambios de escena ---------- */
   ED.FILTROS = { '': 'Ninguno', recuerdo: 'Recuerdo (sepia)', bn: 'Blanco y negro', sueno: 'Sueño', noche: 'Más oscuro', cine: 'Barras de cine' };

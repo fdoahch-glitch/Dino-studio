@@ -158,6 +158,7 @@
 
   /* busca el dibujo de un personaje; los propios viven en el proyecto */
   ED.personaje = (ref, doc) => {
+    if (ref === 'c:_p' && ED.prueba) return { ref, n: ED.prueba.nombre, look: ED.prueba.look, esc: ED.prueba.esc || .72, grupo: 'mios', piezas: ED.prueba.piezas };
     if (ref.startsWith('c:')) { const q = doc && doc.elenco && doc.elenco[ref.slice(2)]; return q ? { ref, n: q.nombre, look: q.look, esc: q.esc || .72, grupo: 'mios', piezas: q.piezas } : P['h:chile'] }
     return P[ref] || P['h:chile'];
   };

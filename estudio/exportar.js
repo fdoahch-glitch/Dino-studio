@@ -1,1 +1,60 @@
 'use strict';
+/* Exportar: dibuja cada cuadro al tamaño elegido y se lo pasa a FFmpeg, que usa la tarjeta de video o el procesador. */
+(() => {
+  const { h, boton, opciones, interruptor } = ED;
+  const TAM = { 720: 'HD 720', 1080: 'Full HD 1080', 1440: '2K 1440', 2160: '4K 2160' };
+  const COD = { h264: ['H.264', 'MP4 que se ve en todas partes: YouTube, TikTok, Instagram, WhatsApp'], hevc: ['H.265', 'MP4 más liviano, ideal para 4K'], av1: ['AV1', 'MP4 muy liviano para YouTube; demora más'], prores: ['ProRes', 'MOV pesado para seguir editando'], vp9: ['VP9', 'WebM para páginas web'] };
+  const MOTOR = { auto: 'Elegir sola', nvenc: 'NVIDIA', amf: 'AMD', qsv: 'Intel', mf: 'Windows', cpu: 'Procesador' };
+  const CAL = { alta: 'La mejor', buena: 'Buena', liviana: 'Liviana' };
+  const Q = { tam: '1080', fps: '30', cod: 'h264', motor: 'auto', cal: 'alta', que: 'todo', sub: true, srt: false };
+  try { Object.assign(Q, JSON.parse(localStorage.getItem('dino-exportar') || '{}')) } catch (e) { } Q.que = 'todo'; const recuerda = () => localStorage.setItem('dino-exportar', JSON.stringify(Q));
+  let hay = null, activo = null; // hay: qué puede usar este computador
+  const medidas = () => { const F = ED.FORMATOS[ED.doc.formato], n = +Q.tam, par = v => Math.round(v / 2) * 2; return F.a >= 1 ? [par(n * F.a), n] : [n, par(n / F.a)] };
+  const escenas = () => Q.que === 'escena' ? [ED.escena()] : ED.doc.escenas, dura = L => L.reduce((s, e) => s + e.dur, 0);
+  const limpio = s => (s || 'video').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
+  const tiempo = s => s < 60 ? Math.ceil(s) + ' s' : s < 3600 ? Math.floor(s / 60) + ' min ' + Math.round(s % 60) + ' s' : Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min';
+  const suelta = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0) });
+
+  /* sonido de todo el video, de a pedazos para no llenar la memoria */
+  ED.sonidoDe = async (soloEscena, d, recibe, sigue = () => true, avisa = () => { }) => {
+    const L = ED.audio.lista(soloEscena), T = 20, HZ = 48000; for (let a = 0; a < d && sigue(); a += T) { const n = Math.min(T, d - a), pre = Math.min(a, .6), b = await ED.audio.pedazo(L, a - pre, n + pre), i0 = Math.round(pre * HZ), m = Math.round(n * HZ), x = b.getChannelData(0), y = b.getChannelData(1), o = new Float32Array(m * 2); for (let i = 0; i < m; i++) { o[i * 2] = x[i0 + i] || 0; o[i * 2 + 1] = y[i0 + i] || 0 } await recibe(o); avisa(Math.min(1, (a + n) / d)); await suelta() }
+  };
+  const fotosListas = async () => { const ids = Object.keys(ED.doc.imagenes); for (const id of ids) ED.foto(id); for (let i = 0; i < 200 && ids.some(id => ED.medios.has(id) && !ED.foto(id)); i++) await new Promise(r => setTimeout(r, 50)) };
+  const lienzo = (w, a, lee) => { const c = document.createElement('canvas'); c.width = w; c.height = a; return c.getContext('2d', { alpha: false, willReadFrequently: lee }) };
+  const pintor = (w, a, L) => { const op = { q: a / 600, A: w / a * 600, subtitulos: Q.sub, qFondo: Math.min(a / 600, 3.6) }; return (X, t) => { let i = 0, t0 = 0; while (i < L.length - 1 && t >= t0 + L[i].dur - 1e-6) t0 += L[i++].dur; ED.dibuja(X, L[i], Math.min(t - t0, L[i].dur - 1e-4), { ...op, sinTransicion: L.length === 1 }); return X.getImageData(0, 0, w, a).data } };
+  /* prueba si conviene dibujar con la tarjeta o con el procesador */
+  const mejorLienzo = async (w, a, L, d) => { const P = pintor(w, a, L), r = []; for (const lee of [false, true]) { const X = lienzo(w, a, lee); P(X, d * .4); const t0 = performance.now(); for (let i = 1; i < 4; i++) P(X, d * .4 + i / 30); r.push([performance.now() - t0, X]); await suelta() } r.sort((p, q) => p[0] - q[0]); return r[0][1] };
+
+  ED.exporta = async (ruta, avisa = () => { }) => {
+    const L = escenas(), d = dura(L), fps = +Q.fps, N = Math.max(1, Math.round(d * fps)), [w, a] = medidas(), yo = activo = { sigue: true }; ED.para(); await fotosListas(); await PC.video.prepara(ruta);
+    try {
+      await ED.sonidoDe(Q.que === 'escena' ? ED.escena().id : null, d, o => PC.video.sonido(new Uint8Array(o.buffer)), () => yo.sigue, p => avisa({ paso: 'Mezclando voces y música', p: p * .06 })); if (!yo.sigue) throw Error('cancelado');
+      avisa({ paso: 'Preparando el dibujo', p: .06 }); const X = await mejorLienzo(w, a, L, d), P = pintor(w, a, L); const usa = await PC.video.empieza({ w, a, fps, cod: Q.cod, motor: Q.motor, cal: Q.cal, ruta, titulo: ED.doc.nombre }); const t0 = performance.now(); let ult = 0;
+      for (let i = 0; i < N; i++) { if (!yo.sigue) throw Error('cancelado'); const q = P(X, i / fps); await PC.video.cuadro(new Uint8Array(q.buffer, q.byteOffset, q.byteLength)); const ya = performance.now(); if (ya - ult > 200 || i === N - 1) { ult = ya; const s = (ya - t0) / 1000, v = (i + 1) / s; avisa({ paso: 'Dibujando con ' + usa, p: .06 + .93 * (i + 1) / N, falta: i > 8 ? (N - i - 1) / v : 0, v, X }); await suelta() } }
+      avisa({ paso: 'Cerrando el archivo', p: .995 }); await PC.video.termina(); if (Q.srt) await PC.video.texto(ruta.replace(/\.\w+$/, '.srt'), '\ufeff' + ED.srt({ ...ED.doc, escenas: L })); avisa({ paso: 'Listo', p: 1 }); return { ruta, usa, s: (performance.now() - t0) / 1000 };
+    } catch (e) { await PC.video.cancela().catch(() => { }); throw e } finally { if (activo === yo) activo = null }
+  };
+
+  const ventanaAvance = async ruta => {
+    const [w, a] = medidas(), lz = h('canvas', { width: w >= a ? 480 : Math.round(270 * w / a), height: w >= a ? Math.round(480 * a / w) : 270 }), X = lz.getContext('2d'), paso = h('b', 'Empezando…'), falta = h('span'), barra = h('i'), cuerpo = h('div.avance', lz, paso, h('div.barraavance', { role: 'progressbar' }, barra), falta);
+    const v = ED.ventana({ titulo: 'Creando tu video', cuerpo, cl: 'chica', fija: true, pie: [boton('cerrar', 'Cancelar', () => { if (activo) activo.sigue = false; paso.textContent = 'Cancelando…' }, 'rojo')] });
+    try {
+      const r = await ED.exporta(ruta, q => { paso.textContent = q.paso; barra.style.width = q.p * 100 + '%'; falta.textContent = Math.floor(q.p * 100) + ' %' + (q.falta ? ', faltan ' + tiempo(q.falta) : ''); if (q.X) X.drawImage(q.X.canvas, 0, 0, lz.width, lz.height) });
+      v.cierra(); const f = ED.ventana({ titulo: '¡Video listo!', cl: 'chica', cuerpo: [h('p', h('b', ruta.split(/[\\/]/).pop())), h('p.nota', `Se hizo con ${r.usa} en ${tiempo(r.s)}.`)], pie: [boton('carpeta', 'Ver en la carpeta', () => PC.video.muestra(ruta), 'claro'), boton('play', 'Ver el video', () => PC.video.abre(ruta), 'verde')] }); return f;
+    } catch (e) { v.cierra(); if (e.message !== 'cancelado') ED.ventana({ titulo: 'No se pudo crear el video', cl: 'chica', cuerpo: [h('p', e.message.split('\n')[0]), h('p.nota', 'Prueba con «Procesador» en «Con qué se crea», o con un tamaño menor.'), e.message.includes('\n') && h('details', h('summary', 'Detalle'), h('pre.detalle', e.message))] }); else ED.dice('Cancelado. No quedó ningún archivo.') }
+  };
+  const parte = async () => { recuerda(); const ext = { prores: 'mov', vp9: 'webm' }[Q.cod] || 'mp4', n = limpio(ED.doc.serie + ' - ' + ED.doc.nombre + (Q.que === 'escena' ? ' - ' + ED.escena().nombre : '')), ruta = await PC.video.destino(`${n} (${ED.doc.formato.replace(':', 'x')} ${Q.tam}p).${ext}`, ext); if (ruta) ventanaAvance(ruta) };
+  const soloSonido = async () => { const L = escenas(), d = dura(L), ruta = await PC.video.destino(limpio(ED.doc.nombre) + '.wav', 'wav'); if (!ruta) return; ED.dice('Mezclando el sonido…'); try { await PC.video.prepara(ruta); await ED.sonidoDe(Q.que === 'escena' ? ED.escena().id : null, d, o => PC.video.sonido(new Uint8Array(o.buffer))); await PC.video.wav(ruta); ED.dice('Sonido listo'); PC.video.muestra(ruta) } catch (e) { ED.dice('No pude: ' + e.message, 'mal') } };
+  const soloTexto = async () => { const s = '\ufeff' + ED.srt({ ...ED.doc, escenas: escenas() }); if (window.PC) { const r = await PC.video.destino(limpio(ED.doc.nombre) + '.srt', 'srt'); if (r) { await PC.video.texto(r, s); ED.dice('Subtítulos listos') } } else { const a = h('a', { href: URL.createObjectURL(new Blob([s])), download: limpio(ED.doc.nombre) + '.srt' }); a.click() } };
+
+  ED.vistaExportar = () => {
+    const lz = h('canvas.lienzo'), X = lz.getContext('2d'), res = h('p.resumen'), mot = h('div'), pinta = () => { recuerda(); const [w, a] = medidas(), d = dura(escenas()); res.replaceChildren(h('b', `${w} × ${a}`), `, ${Q.fps} cuadros por segundo, ${ED.reloj(d)} de video`); ED.redibuja && ED.redibuja(); pintaMotor() };
+    const puede = m => { if (!hay) return true; if (m === 'auto') return true; const L = hay[Q.cod] || []; return L.includes(m) }, pintaMotor = () => { if (Q.cod === 'prores' || Q.cod === 'vp9') { mot.replaceChildren(h('p.nota', 'Este formato se crea con el procesador.')); return } if (!puede(Q.motor)) Q.motor = 'auto'; mot.replaceChildren(opciones(Object.entries(MOTOR).filter(([k]) => k === 'auto' || puede(k)), Q.motor, v => { Q.motor = v; recuerda() }, 'vuelta'), h('p.nota', hay ? (L => L.length ? 'Tu computador puede usar: ' + L.map(k => MOTOR[k]).join(', ') + '.' : 'Se usará el procesador.')((hay[Q.cod] || []).filter(k => k !== 'cpu')) : window.PC ? 'Revisando tus tarjetas de video…' : '')) };
+    const bloque = (t, ...c) => h('section.bloque', h('h3', t), ...c), cod = h('div.codecs', Object.entries(COD).map(([k, [n, d]]) => h('button', { type: 'button', 'aria-pressed': k === Q.cod, onclick: e => { Q.cod = k; for (const b of cod.children) b.setAttribute('aria-pressed', b === e.currentTarget); pinta() } }, h('b', n), h('small', d))));
+    const E = {}; const vive = () => { if (!lz.isConnected) return; requestAnimationFrame(vive); const A = ED.anchoDe(ED.doc.formato), m = lz.parentNode.parentNode, k = Math.min((m.clientWidth - 18) / A, (m.clientHeight - 18) / 600), d = Math.min(2, devicePixelRatio || 1); if (k <= 0 || activo) return; const w = Math.round(A * k * d), a = Math.round(600 * k * d); if (lz.width !== w || lz.height !== a) { lz.width = w; lz.height = a; lz.style.width = w / d + 'px'; lz.style.height = a / d + 'px'; E.f = '' } const f = ED.t + ED.sel.escena + Q.sub + ED.serie; if (E.f === f) return; E.f = f; ED.dibuja(X, ED.escena(), ED.t, { q: a / 600, qFondo: 1.6, subtitulos: Q.sub }) };
+    const play = boton('play', 'Ver todo', () => { if (ED.tocando) ED.para(); else { ED.sel.escena = ED.doc.escenas[0].id; ED.t = 0; ED.toca({ todo: true }) } }, 'verde'); const quita = ED.cuando('tocar', () => { if (lz.isConnected) { play.querySelector('span').textContent = ED.tocando ? 'Pausa' : 'Ver todo' } });
+    if (window.PC && !hay) PC.video.revisa().then(r => { hay = r; pintaMotor() }, () => { }); setTimeout(() => { pinta(); vive() });
+    return h('main.exportar', h('section.cabina', h('div.marco', h('div.hoja', lz)), h('div.mandovoz', play)), h('aside.ajustesvideo', h('h2', 'Exportar video'), bloque('Qué', opciones([['todo', 'Todo el capítulo'], ['escena', 'Solo esta escena']], Q.que, v => { Q.que = v; pinta() })), bloque('Tamaño', opciones(Object.entries(TAM), Q.tam, v => { Q.tam = v; pinta() }, 'vuelta'), h('p.nota', 'La forma (horizontal, vertical o cuadrada) se elige arriba a la derecha.')), bloque('Movimiento', opciones([['24', '24, como el cine'], ['30', '30, redes'], ['60', '60, muy suave']], Q.fps, v => { Q.fps = v; pinta() })), bloque('Formato', cod), bloque('Calidad', opciones(Object.entries(CAL), Q.cal, v => { Q.cal = v; recuerda() })), bloque('Con qué se crea', mot), bloque('Subtítulos', interruptor('Dentro del video', Q.sub, v => { Q.sub = v; pinta() }), interruptor('También en un archivo aparte (.srt)', Q.srt, v => { Q.srt = v; recuerda() })), h('div.fin', res, window.PC ? boton('exportar', 'Crear video', parte, 'ambar grande') : h('p.nota', 'Para crear el video abre Dino Studio en tu PC.'), h('div.accesos', window.PC && boton('sonidos', 'Solo el sonido', soloSonido, 'suave'), boton('textos', 'Solo los subtítulos', soloTexto, 'suave')))));
+  };
+  ED.ajustesVideo = Q;
+})();
