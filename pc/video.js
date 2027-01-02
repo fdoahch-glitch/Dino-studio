@@ -23,7 +23,7 @@ const CODIFICA = {
     nvenc: n => ['av1_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', [24, 30, 37][n], '-b:v', '0'],
     amf: n => ['av1_amf', '-usage', 'transcoding', '-quality', 'quality', '-rc', 'cqp', '-qp_i', [60, 85, 120][n], '-qp_p', [70, 95, 130][n]],
     qsv: n => ['av1_qsv', '-preset', 'slow', '-global_quality', [24, 30, 37][n]],
-    cpu: n => ['libsvtav1', '-preset', '8', '-crf', [24, 30, 38][n]],
+    cpu: n => ['libaom-av1', '-cpu-used', '7', '-row-mt', '1', '-tiles', '2x2', '-b:v', '0', '-crf', [22, 28, 36][n]],
   },
   prores: { cpu: n => ['prores_ks', '-profile:v', [3, 2, 1][n], '-vendor', 'apl0', '-pix_fmt', 'yuv422p10le'] },
   vp9: { cpu: n => ['libvpx-vp9', '-b:v', '0', '-crf', [24, 30, 37][n], '-deadline', 'good', '-cpu-used', '4', '-row-mt', '1'] },

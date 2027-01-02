@@ -188,3 +188,4 @@ html,body{overflow:clip}
 .empuja{flex:1}
 .nueva{background:var(--papel);color:var(--texto);border:var(--borde);border-radius:16px;padding:9px 14px;display:flex;align-items:center;gap:12px;font-size:16px}
 input.titulo{text-overflow:ellipsis}
+.frase textarea{overflow:hidden;field-sizing:content}
