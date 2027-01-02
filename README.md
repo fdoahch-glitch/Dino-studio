@@ -8,6 +8,7 @@ No es un editor del juego: toma el motor de Mocha Dinos completo y sin cambios (
 
 - **Armar.** Biblioteca por secciones: lugares, personajes, animales, naturaleza, cosas, efectos, cámara, textos, sonidos y dibujos propios. Se tocan o se arrastran al escenario. Al tocar un personaje aparecen sus movimientos, gestos, caras, entradas y salidas. Al tocar un árbol o una cosa aparecen qué hace, qué le pasa y cómo reacciona.
 - **Vistas y ropa.** Los cinco héroes se ven de lado, en 3/4, de frente y de espalda, con todos sus gestos, y se giran en el segundo que se elija. Con armadura, sin armadura o con poleras de colores y dibujos.
+- **Carpeta «Serie Huellas».** Los cinco dinosaurios chilenos de la serie, primera sección de la biblioteca.
 - **Dinos chilenos.** Atacamatitán, Arackar, Stegouros, Gonkoken y Chilesaurio con su cuerpo natural. Hacen todos los gestos, movimientos y caras, y se ven desde cualquier ángulo, también desde arriba (`estudio/naturales.js`).
 - **Desde arriba.** Tomas de dron fijas, que siguen o que bajan, con el suelo de cada lugar dibujado desde el aire (`estudio/arriba.js`).
 - **Dos estilos de dibujo** para el capítulo completo: con contorno o plano (`estudio/plano.js`).

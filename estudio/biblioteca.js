@@ -3,6 +3,8 @@
 (() => {
   const { h, mini, ficha, arrastrable } = ED;
   const SEC = {
+    /* la carpeta de la serie: sus cinco protagonistas, siempre a mano */
+    huellas: { n: 'Serie Huellas', grupos: () => ({}), lista: () => Object.values(ED.PERSONAJES).filter(P => P.grupo === 'chilenos').map(P => ({ tipo: 'actor', ref: P.ref, n: P.n })), nota: 'Los 5 dinosaurios chilenos de la serie. Tócalos o arrástralos a la escena.' },
     lugares: { n: 'Lugares', grupos: () => ED.GRUPOS_FONDO, lista: () => Object.values(ED.FONDOS).map(F => ({ tipo: 'fondo', ...F, cl: 'ancha' })) },
     personajes: { n: 'Personajes', grupos: () => ({ mios: 'Los míos', ...ED.GRUPOS_PERSONAJE }), lista: () => [...Object.entries(ED.doc.elenco).map(([k, q]) => ({ tipo: 'actor', ref: 'c:' + k, n: q.nombre, grupo: 'mios' })), ...[...ED.coleccion].filter(([k]) => !ED.doc.elenco[k]).map(([k, q]) => ({ tipo: 'actor', ref: 'g:' + k, n: q.nombre, grupo: 'mios' })), ...Object.values(ED.PERSONAJES).map(P => ({ tipo: 'actor', ref: P.ref, n: P.n, grupo: P.grupo }))], extra: () => h('div.accesos', ED.boton('ropa', 'Crear personaje', () => ED.creador(), 'ambar'), ED.boton('piezas', 'Armar con piezas', () => ED.taller(), 'cielo'), sec.personajes === 'mios' && ED.boton('carpeta', 'Traer personaje (.dino)', async () => { for (const f of await ED.eligeArchivos('.dino', true)) try { await ED.misPersonajes.trae(f) } catch (e) { ED.dice('No pude leer «' + f.name + '».', 'mal') } pinta() }, 'suave')), vacio: 'Crea un personaje o ármalo con tus dibujos. Va a servir en todos tus capítulos.' },
     animales: { n: 'Animales', grupos: () => ED.GRUPOS_ANIMAL, lista: () => Object.values(ED.ANIMALES).map(A => ({ tipo: A.tipo, ref: A.ref, n: A.n, grupo: A.grupo })) },
@@ -16,7 +18,7 @@
     mias: { n: 'Mis dibujos', grupos: () => ({}), extra: () => h('div.accesos', ED.boton('carpeta', 'Traer un dibujo', async () => { for (const f of await ED.eligeArchivos('image/*', true)) await ED.traeDibujo(f); pinta() }, 'ambar'), ED.boton('piezas', 'Armar con piezas', () => ED.taller(), 'cielo')), lista: () => Object.entries(ED.doc.imagenes).filter(([, i]) => i.uso !== 'piezas').map(([k, i]) => ({ tipo: 'imagen', ref: 'im:' + k, n: i.nombre })), vacio: 'Trae tus dibujos (PNG sin fondo queda mejor). También puedes soltarlos encima del programa.' },
   };
   ED.traeDibujo = async f => { try { const id = await ED.disco.medio('imagenes', f, f.name.replace(/\.\w+$/, '')); ED.tocado(); return 'im:' + id } catch (e) { ED.dice('No pude leer «' + f.name + '».', 'mal') } };
-  let cual = 'personajes', caja, riel, filtro = '', firma = ''; const sec = {};
+  let cual = 'huellas', caja, riel, filtro = '', firma = ''; const sec = {};
 
   /* escenas de muestra para las miniaturas de efectos y cámara */
   const muestra = (d) => {
