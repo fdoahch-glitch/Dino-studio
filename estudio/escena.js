@@ -81,20 +81,23 @@
     if (G && G.G.espada && !L.weap) L = { ...L, weap: P.look.weap || WEAPONS.delgada.look };
     if (G && G.G.arco) L = { ...L, weap: { s: 'bow', a: '#a97b4a', b: '#6d4329' } };
     let y = r.y; if (G && G.G.alto) y -= G.G.alto(G.tt, G.u) * k; let gx0 = G && G.G.giro ? G.G.giro(G.tt, G.u) || .02 : 1;
+    const nat = P.natural; if (nat && cara) ojos = cara; else if (nat && G && /^(triste|llorar)$/.test(G.k.a)) ojos = 'triste';
     let vis = 'lado'; if (ED.tieneVistas(L) && !P.piezas) {
       const q = ED.vistaEn(o, t); vis = q.v; if (q.g < 1) gx0 *= 1 - .3 * S(q.g * PI);
       if (G && G.G.giro) { let a = ({ frente: 0, tres: 45, lado: 90, tras: 135, espalda: 180 }[vis] - G.u * 360) % 360; if (a < -180) a += 360; const b = Math.abs(a); vis = b < 23 ? 'frente' : b < 68 ? 'tres' : b < 113 ? 'lado' : b < 158 ? 'tras' : 'espalda'; gx0 = a < 0 ? -1 : 1 }
       if (G && G.k.a === 'no') p.yaw = S(G.tt * 15) * .55 * G.e; p.anda = !!(r.mov && !r.mov.quieto);
     }
     const frontal = vis === 'frente' || vis === 'tres', atras = vis === 'tras' || vis === 'espalda';
-    if (!solo) shadow(X, r.x, r.z, 58 * k * (G && G.G.suelo ? 1.3 : 1), y);
+    let ang = null, cab = null; if (nat) { ang = ED.anguloEn(o, t); if (ED.enArriba) ang[1] = ED.enArriba; if (G && G.G.giro) { ang[0] += G.u * 360; gx0 = 1 } if (G && G.k.a === 'no') p.yaw = S(G.tt * 15) * .5 * G.e }
+    if (!solo) shadow(X, r.x, r.z, (nat ? mez(52, 104, Math.abs(Math.cos(ang[0] * PI / 180))) : 58) * k * (G && G.G.suelo ? 1.3 : 1), y);
     X.save(); X.translate(r.x, r.z + y); if (o.rot) X.rotate(o.rot);
     X.scale(r.f * k * gx0, k);
     const cq = ED.escalaZ(r.z); X.scale(cq, cq);
     if (r.hunde) { X.beginPath(); X.rect(-400, -700, 800, 704); X.clip(); X.translate(0, r.hunde * 230) }
-    if (P.piezas && ED.dibujaPiezas) ED.dibujaPiezas(X, P.piezas, p, t, { ojos, voz: v ? (p.jaw - 3) / 40 : 0, echa: G && G.G.suelo ? G.e : 0, vuela: r.mov && r.mov.id === 'volar' });
+    if (nat) cab = ED.dibujaNatural(X, nat, p, RELOJ + t, { giro: ang[0], altura: ang[1], ojos, cierra: p.blink, echa: G && G.G.suelo && !/carcajada|sentarse/.test(G.k.a) || P.natural === 'chile' && G && G.k.a === 'sentarse' ? G.e : 0, sienta: G && G.k.a === 'sentarse' ? G.e : 0, duerme: G && G.k.a === 'dormir' ? G.e : 0, anda: r.mov && !r.mov.quieto });
+    else if (P.piezas && ED.dibujaPiezas) ED.dibujaPiezas(X, P.piezas, p, t, { ojos, voz: v ? (p.jaw - 3) / 40 : 0, echa: G && G.G.suelo ? G.e : 0, vuela: r.mov && r.mov.id === 'volar' });
     else ED.dibujaCuerpo(X, L, p, RELOJ + t, vis);
-    if (G && G.e > .5) { for (const m in MARCAS) if (G.G[m]) { X.save(); if (m === 'zzz' && P.piezas && P.piezas.tipo === 'cuatro') X.translate(250, 0); MARCAS[m](X, G.tt); X.restore() } if (G.G.libro && !atras) { X.save(); X.translate(vis === 'frente' ? 20 : 48, -76); X.scale(.9, .9); duo(X, 10, () => part(poly([-34, -22], [0, -14], [34, -22], [34, 18], [0, 26], [-34, 18]), '#d8403a', '#8f2627', () => { c.fillStyle = '#fffdf2'; c.fill(poly([-28, -20], [0, -12], [28, -20], [28, 12], [0, 20], [-28, 12])) })); X.restore() } if (G.G.panuelo) { X.fillStyle = '#fff'; X.strokeStyle = INK; X.lineWidth = 4; const hx = -54 + S(G.tt * 13) * 8, hy = -116, q = sm([[hx, hy, 1], [hx - 20, hy - 34], [hx + 6 + S(t * 9) * 10, hy - 44], [hx + 14, hy - 12]]); X.stroke(q); X.fill(q) } }
+    if (G && G.e > .5) { const cx = cab ? cab.cabeza : null; if (cx && G.G.libro) X.translate(cx[0] - 10, Math.min(0, cx[1] + 130)); for (const m in MARCAS) if (G.G[m]) { X.save(); if (cx) X.translate(...(m === 'zzz' ? [cx[0] + 120, cx[1] + 50] : m === 'estrellas' ? [cx[0], cab.alto[1] + 215] : m === 'lagrimas' ? [cx[0] - 30, cx[1] + 128] : [cx[0], cx[1] + 60])); if (m === 'zzz' && P.piezas && P.piezas.tipo === 'cuatro') X.translate(250, 0); MARCAS[m](X, G.tt); X.restore() } if (G.G.libro && !atras) { X.save(); X.translate(vis === 'frente' ? 20 : 48, -76); X.scale(.9, .9); duo(X, 10, () => part(poly([-34, -22], [0, -14], [34, -22], [34, 18], [0, 26], [-34, 18]), '#d8403a', '#8f2627', () => { c.fillStyle = '#fffdf2'; c.fill(poly([-28, -20], [0, -12], [28, -20], [28, 12], [0, 20], [-28, 12])) })); X.restore() } if (G.G.panuelo && !cx) { X.fillStyle = '#fff'; X.strokeStyle = INK; X.lineWidth = 4; const hx = -54 + S(G.tt * 13) * 8, hy = -116, q = sm([[hx, hy, 1], [hx - 20, hy - 34], [hx + 6 + S(t * 9) * 10, hy - 44], [hx + 14, hy - 12]]); X.stroke(q); X.fill(q) } }
     X.restore();
     polvoDe(X, o, t);
   };
@@ -102,6 +105,7 @@
   const nubecita = (X, x, y, u, sem, col = '#f3d9a6', n = 7, fuerza = 60) => { for (let i = 0; i < n; i++) { const a = ED.azar(sem + i), b = ED.azar(sem + 'b' + i); X.globalAlpha = Math.max(0, 1 - u) * .9; X.fillStyle = col; X.beginPath(); X.arc(x + (a - .5) * fuerza * (1 + u * 2.2), y - b * 34 * u - 3, (9 + b * 12) * (.6 + u * .7), 0, 7); X.fill() } X.globalAlpha = 1 };
   const colorPolvo = () => bgT && (bgT.part === 'nieve' ? '#fff' : bgT.g.t === 'water' ? '#d8f6ff' : '#f3d9a6');
   const polvoDe = (X, o, t) => {
+    if (ED.enArriba) return;
     for (const k of o.clips) {
       const tt = t - k.t; if (tt < 0 || tt > k.d + .7) continue;
       const E = k.a === 'entra' ? ED.ENTRADAS[k.como] : k.a === 'sale' ? ED.SALIDAS[k.como] : null, m = E ? ED.MOVES[E.m] : ED.MOVES[k.a], col = colorPolvo();
@@ -244,6 +248,7 @@
         if (rem > .5) { cam.sx = (cam.sx || 0) + S(t * 83) * rem * .6; cam.sy = (cam.sy || 0) + Math.cos(t * 71) * rem * .5 }
         const E = ED.encuadre(cam, A); op.encuadre && Object.assign(op.encuadre, E); g.cam = E.x - A / 2;
         X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; X.lineJoin = 'round'; X.lineCap = 'round';
+        ED.enArriba = E.arr || 0; if (E.arr) { ED.sueloArriba(X, esc, t, E, q); dibujaPlano(X, esc, t, E, 'normal', q, op); ED.aireArriba(X, esc, t, E); if (!op.sinFrente) { rayoPropio(esc, t, A); drawClima(X) } } else {
         // cielo
         const G = X.createLinearGradient(0, E.hy - 350 * E.s, 0, E.hy + 20); bgT.sky.forEach((c0, i) => G.addColorStop(i * .5, c0)); X.fillStyle = G; X.fillRect(-20, -20, A + 40, 660);
         const planta = ED.CON_PLANTAS.has(esc.fondo.tema), v = esc.fondo.viento === undefined ? 1 : esc.fondo.viento, techo = ED.BAJO_TECHO.has(esc.fondo.tema), par = esc.fondo.para ? 0 : 1, vv = v * (/[vT]/.test(esc.fondo.clima) ? 2.4 : 1) * par;
@@ -263,6 +268,7 @@
           const fg = bgL.fg; bgL = { ...bgL, fg: null }; drawFront(X, E.x, time); bgL = { ...bgL, fg }; g.cam = cf;
           rayoPropio(esc, t, A); drawClima(X);
         }
+        } ED.enArriba = 0;
         X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1;
         for (const o of ef) ED.efectoPantalla(X, o, t - o.t0, 'frente', A, E.x, 1);
         for (const o of esc.obj) if (o.tipo === 'texto' && !o.oculto) texto(X, o, t, A);
@@ -270,7 +276,7 @@
         if (op.subtitulos !== false && (ED.doc.subtitulos || {}).ver) ED.dibujaSubtitulo(X, esc, t, A);
         transicion(X, esc, t, A, op);
       }));
-    } finally { g = g0; time = t0; W = w0; DT = d0; Game.mode = md; TXR = txr;[bgT, bgL, rayC] = b0; X.globalAlpha = 1; X.globalCompositeOperation = 'source-over' }
+    } finally { ED.enArriba = 0; g = g0; time = t0; W = w0; DT = d0; Game.mode = md; TXR = txr;[bgT, bgL, rayC] = b0; X.globalAlpha = 1; X.globalCompositeOperation = 'source-over' }
   };
   const rayoPropio = (esc, t, A) => { // relámpago repetible: cada tantos segundos
     CLI.ra = 0; CLI.sg = 9; CLI.so = 0; if (!/T/.test(esc.fondo.clima || '')) return; const c0 = 4.6, n = Math.floor((t + 2.2) / c0), s = (t + 2.2) % c0; if (s < .55) { const r = rng(n * 77 + 5); CLI.ra = .55 - s; CLI.rx = A * (.15 + r() * .7); CLI.rs = Array.from({ length: 7 }, (_, i) => [CLI.rx + (i ? (r() - .5) * 68 : 0), i * GY * .1]) }
@@ -285,7 +291,7 @@
   const dibujaPlano = (X, esc, t, E, plano, q, op) => {
     const C0 = ED.capa(E, plano), L = [];
     for (const o of esc.obj) {
-      if (o.oculto || o.tipo === 'texto' || (o.plano || 'normal') !== plano) continue;
+      if (o.oculto || o.tipo === 'texto' || (E.arr ? (ED.COSAS[o.ref] || {}).grupo === 'cielo' : (o.plano || 'normal') !== plano)) continue;
       if (o.tipo === 'efecto') { const tt = t - (o.t0 || 0); if (tt >= 0 && tt < (o.d || 2)) L.push([o.z + (o.encima ? 500 : 2), o, null]); continue }
       const r = ED.lugar(esc, o, t);
       if (!r.ver || r.al <= 0) continue; L.push([r.z + (o.monta ? .5 : 0) + (o.arriba ? 300 : 0), o, r]);
@@ -295,8 +301,9 @@
     for (const [, o, r] of L) {
       X.save();
       try {
+        if (E.arr) { ED.ponArriba(X, o, r); if (r) Object.assign(r, { x: 0, z: 126, y: r.y * .6 }) }
         if (o.tipo === 'efecto') { X.translate(o.x, o.z + (o.y || 0)); X.scale(o.s, o.s); ED.dibujaEfecto(X, o, t - (o.t0 || 0), o.d || 2); X.restore(); continue }
-        const an = ED.anchoObj(o) * 1.6 + 300; if (Math.abs(r.x - C0.k) > vis + an) { X.restore(); continue }
+        const an = ED.anchoObj(o) * 1.6 + 300; if (!E.arr && Math.abs(r.x - C0.k) > vis + an) { X.restore(); continue }
         X.globalAlpha = r.al;
         if (r.montado) { const h = r.montado.mov ? S(r.montado.w * .09) * 4 : 0; r.y += h }
         if (r.al < 1 && r.al > 0 && o.tipo === 'actor') conAlfa(X, r.al, q, Y => actor(Y, esc, o, r, t, E));
@@ -313,8 +320,8 @@
   let velo = null; const conAlfa = (X, al, q, f) => { const m = X.getTransform(), w = X.canvas.width, h = X.canvas.height; if (!velo || velo.width !== w || velo.height !== h) velo = lienzo(w, h); const Y = velo.getContext('2d'); Y.setTransform(1, 0, 0, 1, 0, 0); Y.clearRect(0, 0, w, h); Y.setTransform(m); Y.lineJoin = Y.lineCap = 'round'; f(Y); X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = al; X.drawImage(velo, 0, 0); X.restore() };
 
   /* tamaño de las cosas, para elegirlas y encuadrarlas */
-  ED.altoDe = o => { const k = o.s || 1; if (o.tipo === 'actor') { const P = ED.personaje(o.ref, ED.doc); return 200 * P.esc * k + (P.look && P.look.neck || 0) * P.esc * k } if (ED.ANIMALES[o.ref]) return ED.ANIMALES[o.ref].h * k * (o.tipo === 'mascota' ? 1.5 : 1); if (o.tipo === 'imagen') return 200 * k; const D = ED.COSAS[o.ref]; return D ? D.h * k : 120 * k };
-  ED.anchoObj = o => { const k = o.s || 1; if (o.tipo === 'actor') { const P = ED.personaje(o.ref, ED.doc); return (P.piezas ? 210 * P.piezas.ancho / P.piezas.alto : 130) * P.esc * k } if (ED.ANIMALES[o.ref]) return ED.ANIMALES[o.ref].w * 1.9 * k; if (o.tipo === 'imagen') { const f = ED.foto(o.ref.slice(3)); return f ? 200 * k * f.naturalWidth / f.naturalHeight : 160 * k } const D = ED.COSAS[o.ref]; return D ? D.w * 2 * k : 160 * k };
+  ED.altoDe = o => { const k = o.s || 1; if (o.tipo === 'actor') { const P = ED.personaje(o.ref, ED.doc); if (P.natural) return ED.ESPECIES[P.natural].alto * P.esc * k; return 200 * P.esc * k + (P.look && P.look.neck || 0) * P.esc * k } if (ED.ANIMALES[o.ref]) return ED.ANIMALES[o.ref].h * k * (o.tipo === 'mascota' ? 1.5 : 1); if (o.tipo === 'imagen') return 200 * k; const D = ED.COSAS[o.ref]; return D ? D.h * k : 120 * k };
+  ED.anchoObj = o => { const k = o.s || 1; if (o.tipo === 'actor') { const P = ED.personaje(o.ref, ED.doc); if (P.natural) { const b = ED.cabezaNat(o, ED.t || 0).caja; return Math.max(Math.abs(b[0]), Math.abs(b[2])) * 1.2 } return (P.piezas ? 210 * P.piezas.ancho / P.piezas.alto : 130) * P.esc * k } if (ED.ANIMALES[o.ref]) return ED.ANIMALES[o.ref].w * 1.9 * k; if (o.tipo === 'imagen') { const f = ED.foto(o.ref.slice(3)); return f ? 200 * k * f.naturalWidth / f.naturalHeight : 160 * k } const D = ED.COSAS[o.ref]; return D ? D.w * 2 * k : 160 * k };
 
   /* ---------- filtros y cambios de escena ---------- */
   ED.FILTROS = { '': 'Ninguno', recuerdo: 'Recuerdo (sepia)', bn: 'Blanco y negro', sueno: 'Sueño', noche: 'Más oscuro', cine: 'Barras de cine' };

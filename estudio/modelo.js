@@ -51,7 +51,7 @@
   ED.PISTAS = { mov: 'Moverse', ges: 'Gestos', cara: 'Cara', comp: 'Qué le pasa', vista: 'Vista' };
   ED.ponClip = (o, p, a, t, extra = {}) => { // busca un hueco libre en la pista desde t
     const L = o.clips.filter(k => k.p === p).sort((a, b) => a.t - b.t);
-    const base = { mov: ED.MOVES, ges: o.tipo === 'actor' ? ED.GESTOS : ED.GESTOS_ANIMAL, comp: ED.SUCESOS, cara: ED.CARAS, vista: ED.VISTAS }[p][a] || {};
+    const base = { mov: ED.MOVES, ges: o.tipo === 'actor' ? ED.GESTOS : ED.GESTOS_ANIMAL, comp: ED.SUCESOS, cara: ED.CARAS, vista: ED.VISTAS_NAT }[p][a] || {};
     const d = extra.d || base.d || 1.5;
     t = Math.max(0, Math.round(t * 20) / 20);
     for (const k of L) if (t < k.t + k.d - .01 && t + d > k.t + .01) t = k.t + k.d;
