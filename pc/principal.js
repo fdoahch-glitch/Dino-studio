@@ -58,5 +58,5 @@ ipcMain.handle('busca', async () => {
   const q = await net.fetch(BAJADAS + a.exe, { cache: 'no-store' }); if (!q.ok) return null; const f = path.join(fs.mkdtempSync(path.join(app.getPath('temp'), 'dino-')), a.exe), d = Buffer.from(await q.arrayBuffer()); if (crypto.createHash('sha256').update(d).digest('hex') !== a.sha256) return null; fs.writeFileSync(f, d); bajado = f; return { version: a.version };
 });
 const NUCLEO = 1; // subir solo si cambia Electron o FFmpeg: entonces no basta con el actualizador chico
-function instala(abrir) { const f = bajado; bajado = null; if (f) spawn(f, ['/S', ...(abrir ? ['/abrir'] : [])], { detached: true, stdio: 'ignore' }).unref() }
+function instala(abrir) { const f = bajado; bajado = null; if (f) { const q = spawn(f, ['/S', ...(abrir ? ['/abrir'] : [])], { detached: true, stdio: 'ignore' }); q.on('error', () => { }); q.unref() } }
 ipcMain.on('instala', () => { if (bajado) { instala(true); cierra() } });

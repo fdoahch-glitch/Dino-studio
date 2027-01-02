@@ -25,7 +25,7 @@
     vive(); version();
   };
   /* la versión nueva se baja sola; se instala al cerrar o al tocar el botón */
-  let hayNueva = null, busco = false; const version = async () => { if (!window.EQUIPO || !EQUIPO.busca) return; if (!busco) { busco = true; hayNueva = await EQUIPO.busca().catch(() => null) } const l = document.querySelector('.letrero'); if (hayNueva && l && !l.querySelector('.nueva')) l.append(h('p.nueva', hayNueva.reinstalar ? 'Hay una versión nueva. Para tenerla hay que bajar otra vez el instalador.' : 'Hay una versión nueva. Se instala sola cuando cierres el programa.', hayNueva.reinstalar ? null : boton('guardar', 'Actualizar ahora', () => EQUIPO.instala(), 'verde'))) };
+  let hayNueva = null, busco = false; const version = async () => { if (!window.EQUIPO || !EQUIPO.busca) return; if (!busco) { busco = true; hayNueva = await EQUIPO.busca().catch(() => null) } const l = document.querySelector('.capitulos'); if (hayNueva && l && !l.querySelector('.nueva')) l.prepend(h('p.nueva', hayNueva.reinstalar ? 'Hay una versión nueva. Para tenerla hay que bajar otra vez el instalador.' : 'Hay una versión nueva. Se instala sola cuando cierres el programa.', hayNueva.reinstalar ? null : boton('guardar', 'Actualizar ahora', () => EQUIPO.instala(), 'verde'))) };
   ED.portada = portada;
   const entra = () => { modo = ''; ED.modo('armar'); pone(); };
   const abre = async id => { try { await ED.disco.abre(id); entra() } catch (e) { ED.dice('No pude abrirlo: ' + e.message, 'mal') } };
